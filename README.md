@@ -7,7 +7,7 @@
 
 | Integrante | Responsabilidade |
 |---|---|
-| `<Nome completo>` | Liderança / integração |
+| `<Ronald Silva da Costa>` | Liderança / integração |
 | `<Nome completo>` | Modelagem e administração |
 | `<Nome completo>` | API / regras de negócio |
 | `<Samuel Ryan da Fonseca Anunciação>` | Qualidade e testes |
