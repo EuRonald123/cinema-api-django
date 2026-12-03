@@ -9,7 +9,7 @@
 |---|---|
 | `<Ronald Silva da Costa>` | Liderança / integração |
 | `<Luis Gustavo Martins Santana>` | Modelagem e administração |
-| `<Nome completo>` | API / regras de negócio |
+| `<Ronald Silva e Mariana Silva>` | API / regras de negócio |
 | `<Samuel Ryan da Fonseca Anunciação>` | Qualidade e testes |
 | `<Isac Guedes>`   | Documentação |
 
