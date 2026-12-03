@@ -1,0 +1,468 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: Cinema API
+meta:
+  id: wrk_7e3653b778c5411d89eaec88c9c92a45
+  created: 1796322881189
+  modified: 1796322881189
+  description: ""
+collection:
+  - name: 01 - CRUD Sessoes
+    meta:
+      id: fld_3e4669589e1b4afbb7cc313f37c2da60
+      created: 1796322917969
+      modified: 1796322917969
+      sortKey: -1796322917969
+      description: ""
+    children:
+      - url: http://127.0.0.1:8000/api/sessoes/
+        name: criar sessao 1 - interestelar
+        meta:
+          id: req_25255900f6a149e8bff535f81c274968
+          created: 1796323080278
+          modified: 1796323844371
+          isPrivate: false
+          description: ""
+          sortKey: -1796323080278
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"filme": "Interestelar",
+            	"sala": "Sala 1",
+            	"horario": "2026-12-05T20:00:00-03:00",
+            	"preco_ingresso": "35.00",
+            	"lugares_total": 2,
+            	"lugares_ocupados": 1,
+            	"legendado": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8000/api/sessoes/
+        name: criar sessao 2 - Duna - teste de filtros
+        meta:
+          id: req_8e6e9a634814464993e351aa3834f982
+          created: 1796323933011
+          modified: 1796323946306
+          isPrivate: false
+          description: ""
+          sortKey: -1796323060721
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"filme": "Duna Parte 2",
+            	"sala": "Sala 2",
+            	"horario": "2026-12-05T21:30:00-03:00",
+            	"preco_ingresso": "40.00",
+            	"lugares_total": 80,
+            	"lugares_ocupados": 10,
+            	"legendado": false
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8000/api/sessoes/
+        name: Listar sessoes
+        meta:
+          id: req_b6d283acd45b4c3587b99e93b59f55a3
+          created: 1796323982153
+          modified: 1796323997349
+          isPrivate: false
+          description: ""
+          sortKey: -1796323982153
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8000/api/sessoes/1/
+        name: Detalhar sessao
+        meta:
+          id: req_5bd5f0e66864482eb4a52cd8d9335314
+          created: 1796324039440
+          modified: 1796324046734
+          isPrivate: false
+          description: ""
+          sortKey: -1796323531215.5
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8000/api/sessoes/1/
+        name: Substituir sessao
+        meta:
+          id: req_d6e67cbd7c2d44d3aac7f4635234b3dc
+          created: 1796324081056
+          modified: 1796324126760
+          isPrivate: false
+          description: ""
+          sortKey: -1796323305746.75
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"filme": "Interestelar IMAX",
+            	"sala": "Sala 1",
+            	"horario": "2026-12-05T20:30:00-03:00",
+            	"preco_ingresso": "42.00",
+            	"lugares_total": 2,
+            	"lugares_ocupados": 1,
+            	"legendado": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8000/api/sessoes/1/
+        name: Atualizar parcial
+        meta:
+          id: req_f8cdbabf5a1849608154a7e6c74cba62
+          created: 1796324178843
+          modified: 1796324196364
+          isPrivate: false
+          description: ""
+          sortKey: -1796323193012.375
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"preco_ingresso": "38.00"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8000/api/sessoes/2/
+        name: Remover sessao
+        meta:
+          id: req_ab675c042df845f5bb2e48578c105d4e
+          created: 1796324274905
+          modified: 1796324293173
+          isPrivate: false
+          description: ""
+          sortKey: -1796323050942.5
+        method: DELETE
+        body:
+          mimeType: application/json
+          text: ""
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: 02 - Filtros e Resumo
+    meta:
+      id: fld_9c73d468a69e43a58daabf5d036c1f10
+      created: 1796322972583
+      modified: 1796322972583
+      sortKey: -1796322972583
+      description: ""
+    children:
+      - url: http://127.0.0.1:8000/api/sessoes/resumo/
+        name: Resumo sessoes
+        meta:
+          id: req_60540c6b499f4c538f0887707d813523
+          created: 1796324338982
+          modified: 1796324476765
+          isPrivate: false
+          description: ""
+          sortKey: -1796324338982
+        method: GET
+        body:
+          mimeType: application/json
+          text: ""
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8000/api/sessoes/?filme=Inter
+        name: Filtrar por filme
+        meta:
+          id: req_01a7699c276342afbe8acffa15d5cc99
+          created: 1796324488398
+          modified: 1796324496036
+          isPrivate: false
+          description: ""
+          sortKey: -1796324160567.5
+        method: GET
+        body:
+          mimeType: application/json
+          text: ""
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8000/api/sessoes/?sala=Sala 1
+        name: Filtrar por sala
+        meta:
+          id: req_1a4982593eb142e4873aad0be2254dfe
+          created: 1796324504026
+          modified: 1796324512098
+          isPrivate: false
+          description: ""
+          sortKey: -1796324071360.25
+        method: GET
+        body:
+          mimeType: application/json
+          text: ""
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8000/api/sessoes/?filme=Inter&sala=Sala 1
+        name: Filtrar filme e sala
+        meta:
+          id: req_127af8aa21704063bb8f31da85aee2ba
+          created: 1796324520202
+          modified: 1796324542010
+          isPrivate: false
+          description: ""
+          sortKey: -1796324026756.625
+        method: GET
+        body:
+          mimeType: application/json
+          text: ""
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: 03 - Vender Ingresso
+    meta:
+      id: fld_162e574c247048128566f34e521e1bf1
+      created: 1796322990359
+      modified: 1796322990359
+      sortKey: -1796322990359
+      description: ""
+    children:
+      - url: http://127.0.0.1:8000/api/sessoes/1/vender_ingresso/
+        name: Vender ingresso (200 / 409)
+        meta:
+          id: req_a252c92868a948549ab7252f7cac4764
+          created: 1796324558279
+          modified: 1796324700829
+          isPrivate: false
+          description: ""
+          sortKey: -1796324558279
+        method: POST
+        body:
+          mimeType: application/json
+          text: ""
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: 04 - Cenarios de Erro
+    meta:
+      id: fld_d32321304b324511815391ac45849daa
+      created: 1796323006725
+      modified: 1796323006725
+      sortKey: -1796323006725
+      description: ""
+    children:
+      - url: http://127.0.0.1:8000/api/sessoes/
+        name: Preco invalido
+        meta:
+          id: req_c500261b41b94b3cab2ea89ef50d50cd
+          created: 1796323041164
+          modified: 1796324802671
+          isPrivate: false
+          description: ""
+          sortKey: -1796323041164
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"filme": "Interestelar",
+            	"sala": "Sala 1",
+            	"horario": "2026-12-05T20:00:00-03:00",
+            	"preco_ingresso": "-5.00",
+            	"lugares_total": 50,
+            	"lugares_ocupados": 0,
+            	"legendado": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8000/api/sessoes/
+        name: lotacao excedida
+        meta:
+          id: req_0ea3864e9d124bbebd08801e23415164
+          created: 1796324814271
+          modified: 1796324850187
+          isPrivate: false
+          description: ""
+          sortKey: -1796323041114
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"filme": "Interestelar",
+            	"sala": "Sala 1",
+            	"horario": "2026-12-05T20:00:00-03:00",
+            	"preco_ingresso": "35.00",
+            	"lugares_total": 50,
+            	"lugares_ocupados": 51,
+            	"legendado": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8000/api/sessoes/9999/
+        name: id inexistente
+        meta:
+          id: req_b983da4cad2f4040b15d02c441c6e312
+          created: 1796324862264
+          modified: 1796324871120
+          isPrivate: false
+          description: ""
+          sortKey: -1796323041064
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8000/api/sessoes/resumo/
+        name: Metodo nao permitido
+        meta:
+          id: req_654475d4ee05405fa802370c18087b19
+          created: 1796324907248
+          modified: 1796324918516
+          isPrivate: false
+          description: ""
+          sortKey: -1796323041089
+        method: POST
+        body:
+          mimeType: application/json
+          text: ""
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_f963adb39fc5b4c324d86e30800622a25acb6db6
+    created: 1796322881190
+    modified: 1796322881190
+environments:
+  name: Base Environment
+  meta:
+    id: env_f963adb39fc5b4c324d86e30800622a25acb6db6
+    created: 1796322881190
+    modified: 1796322881190
+    isPrivate: false
