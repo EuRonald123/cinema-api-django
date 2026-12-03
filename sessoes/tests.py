@@ -173,3 +173,81 @@ class SessaoCRUDTests(APITestCase):
         response = self.client.delete(reverse('sessao-list'))
 
         self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+
+class SessaoValidacaoTests(APITestCase):
+    def setUp(self):
+        self.payload = {
+            'filme': 'Filme de teste',
+            'sala': 'Sala 1',
+            'horario': '2030-05-01T20:00:00-03:00',
+            'preco_ingresso': '25.50',
+            'lugares_total': 100,
+            'lugares_ocupados': 10,
+            'legendado': True,
+        }
+
+    def test_preco_zero_ou_negativo_retorna_400(self):
+        for preco in ('0', '-10.00'):
+            with self.subTest(preco=preco):
+                payload = {**self.payload, 'preco_ingresso': preco}
+
+                response = self.client.post(
+                    reverse('sessao-list'),
+                    payload,
+                    format='json',
+                )
+
+                self.assertEqual(
+                    response.status_code,
+                    status.HTTP_400_BAD_REQUEST,
+                )
+                self.assertIn('preco_ingresso', response.data)
+                self.assertIn(
+                    'maior que zero',
+                    str(response.data['preco_ingresso']),
+                )
+
+    def test_criar_com_lugares_ocupados_acima_do_total_retorna_400(self):
+        payload = {
+            **self.payload,
+            'lugares_total': 50,
+            'lugares_ocupados': 51,
+        }
+
+        response = self.client.post(
+            reverse('sessao-list'),
+            payload,
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('lugares_ocupados', response.data)
+        self.assertIn(
+            'não podem ultrapassar',
+            str(response.data['lugares_ocupados']),
+        )
+
+    def test_patch_com_lugares_ocupados_acima_do_total_retorna_400(self):
+        criar_response = self.client.post(
+            reverse('sessao-list'),
+            self.payload,
+            format='json',
+        )
+        self.assertEqual(
+            criar_response.status_code,
+            status.HTTP_201_CREATED,
+        )
+
+        response = self.client.patch(
+            reverse('sessao-detail', args=[criar_response.data['id']]),
+            {'lugares_ocupados': 101},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('lugares_ocupados', response.data)
+        self.assertIn(
+            'não podem ultrapassar',
+            str(response.data['lugares_ocupados']),
+        )
