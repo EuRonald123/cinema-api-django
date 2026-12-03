@@ -8,7 +8,7 @@
 | Integrante | Responsabilidade |
 |---|---|
 | `<Ronald Silva da Costa>` | Liderança / integração |
-| `<Nome completo>` | Modelagem e administração |
+| `<Luis Gustavo Martins Santana>` | Modelagem e administração |
 | `<Nome completo>` | API / regras de negócio |
 | `<Samuel Ryan da Fonseca Anunciação>` | Qualidade e testes |
 | `<Isac Guedes>`   | Documentação |
