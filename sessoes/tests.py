@@ -382,3 +382,61 @@ class SessaoRegrasEFiltrosTests(APITestCase):
                 'lugares_disponiveis': 0,
             },
         )
+
+    def test_vender_ingresso_com_vaga_incrementa_ocupacao(self):
+        sessao = self.criar_sessao(
+            'Interstellar',
+            'Sala 1',
+            lugares_total=20,
+            lugares_ocupados=4,
+        )
+        sessao_db = Sessao.objects.get(pk=sessao['id'])
+        ocupados_antes = sessao_db.lugares_ocupados
+
+        response = self.client.post(
+            reverse('sessao-vender-ingresso', args=[sessao['id']]),
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data['mensagem'],
+            'Ingresso vendido com sucesso.',
+        )
+        self.assertIn('sessao', response.data)
+        self.assertEqual(
+            response.data['sessao']['lugares_ocupados'],
+            ocupados_antes + 1,
+        )
+        sessao_db.refresh_from_db()
+        self.assertEqual(sessao_db.lugares_ocupados, ocupados_antes + 1)
+
+    def test_vender_ingresso_em_sessao_lotada_retorna_409(self):
+        sessao = self.criar_sessao(
+            'Interstellar',
+            'Sala 1',
+            lugares_total=20,
+            lugares_ocupados=20,
+        )
+        sessao_db = Sessao.objects.get(pk=sessao['id'])
+        ocupados_antes = sessao_db.lugares_ocupados
+
+        response = self.client.post(
+            reverse('sessao-vender-ingresso', args=[sessao['id']]),
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertIn('erro', response.data)
+        self.assertIn('Sessão lotada', response.data['erro'])
+        self.assertIn('Não há lugares disponíveis', response.data['erro'])
+        sessao_db.refresh_from_db()
+        self.assertEqual(sessao_db.lugares_ocupados, ocupados_antes)
+
+    def test_vender_ingresso_para_id_inexistente_retorna_404(self):
+        response = self.client.post(
+            reverse('sessao-vender-ingresso', args=[9999]),
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
