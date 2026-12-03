@@ -251,3 +251,134 @@ class SessaoValidacaoTests(APITestCase):
             'não podem ultrapassar',
             str(response.data['lugares_ocupados']),
         )
+
+
+class SessaoRegrasEFiltrosTests(APITestCase):
+    def setUp(self):
+        self.payload = {
+            'filme': 'Filme de teste',
+            'sala': 'Sala 1',
+            'horario': '2030-05-01T20:00:00-03:00',
+            'preco_ingresso': '25.50',
+            'lugares_total': 100,
+            'lugares_ocupados': 10,
+            'legendado': True,
+        }
+
+    def criar_sessao(self, filme, sala, **campos):
+        payload = {
+            **self.payload,
+            'filme': filme,
+            'sala': sala,
+            **campos,
+        }
+        response = self.client.post(
+            reverse('sessao-list'),
+            payload,
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        return response.data
+
+    def test_filtrar_sessoes_por_filme(self):
+        self.criar_sessao('Interstellar', 'Sala 1')
+        self.criar_sessao('Interestelar', 'Sala 2')
+        self.criar_sessao('Duna', 'Sala 1')
+
+        response = self.client.get(
+            reverse('sessao-list'),
+            {'filme': 'Inter'},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            {sessao['filme'] for sessao in response.data},
+            {'Interstellar', 'Interestelar'},
+        )
+
+    def test_filtrar_sessoes_por_sala(self):
+        self.criar_sessao('Interstellar', 'Sala 1')
+        self.criar_sessao('Duna', 'Sala 1')
+        self.criar_sessao('Interestelar', 'Sala 2')
+
+        response = self.client.get(
+            reverse('sessao-list'),
+            {'sala': 'Sala 1'},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 2)
+        self.assertEqual(
+            {sessao['sala'] for sessao in response.data},
+            {'Sala 1'},
+        )
+
+    def test_combinar_filtros_de_filme_e_sala(self):
+        self.criar_sessao('Interstellar', 'Sala 1')
+        self.criar_sessao('Interestelar', 'Sala 2')
+        self.criar_sessao('Duna', 'Sala 1')
+        self.criar_sessao('Duna', 'Sala 2')
+
+        response = self.client.get(
+            reverse('sessao-list'),
+            {'filme': 'Inter', 'sala': 'Sala 1'},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]['filme'], 'Interstellar')
+        self.assertEqual(response.data[0]['sala'], 'Sala 1')
+
+    def test_resumo_com_sessoes_cadastradas(self):
+        self.criar_sessao(
+            'Interstellar',
+            'Sala 1',
+            lugares_total=100,
+            lugares_ocupados=100,
+            legendado=True,
+        )
+        self.criar_sessao(
+            'Duna',
+            'Sala 2',
+            lugares_total=80,
+            lugares_ocupados=50,
+            legendado=False,
+        )
+        self.criar_sessao(
+            'Interestelar',
+            'Sala 3',
+            lugares_total=50,
+            lugares_ocupados=10,
+            legendado=True,
+        )
+
+        response = self.client.get('/api/sessoes/resumo/')
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data,
+            {
+                'total_sessoes': 3,
+                'sessoes_legendadas': 2,
+                'sessoes_lotadas': 1,
+                'total_lugares': 230,
+                'total_lugares_ocupados': 160,
+                'lugares_disponiveis': 70,
+            },
+        )
+
+    def test_resumo_com_banco_vazio_retorna_totais_zero(self):
+        response = self.client.get('/api/sessoes/resumo/')
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data,
+            {
+                'total_sessoes': 0,
+                'sessoes_legendadas': 0,
+                'sessoes_lotadas': 0,
+                'total_lugares': 0,
+                'total_lugares_ocupados': 0,
+                'lugares_disponiveis': 0,
+            },
+        )
