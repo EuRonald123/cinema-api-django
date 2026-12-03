@@ -13,8 +13,6 @@
 | Samuel Ryan e Luis Gustavo | Qualidade e testes |
 | Isac Guedes | Documentação |
 
-> Os testes automatizados foram implementados por Luis Gustavo Martins Santana, com responsabilidade de qualidade e testes compartilhada com Samuel Ryan da Fonseca Anunciação.
-
 ## Descrição do problema
 
 Esta API REST permite cadastrar e consultar sessões de cinema, incluindo filme, sala, horário, preço e capacidade. A API também filtra sessões por filme e sala, registra vendas de ingressos sem ultrapassar a lotação e fornece um resumo da ocupação e dos lugares disponíveis.
@@ -368,7 +366,3 @@ Para executar apenas os testes da aplicação `sessoes`, use:
 ```bash
 python manage.py test sessoes
 ```
-
-- Validar todos os exemplos, status e corpos de resposta com a API em execução e atualizar esta documentação se o comportamento mudar.
-- Adicionar a coleção exportada e, se disponíveis, capturas dos testes.
-- Conferir o resultado com o guia de documentação antes do Pull Request.
