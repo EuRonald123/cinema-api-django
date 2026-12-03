@@ -10,7 +10,7 @@
 | `<Nome completo>` | Liderança / integração |
 | `<Nome completo>` | Modelagem e administração |
 | `<Nome completo>` | API / regras de negócio |
-| `<Nome completo>` | Qualidade e testes |
+| `<Samuel Ryan da Fonseca Anunciação>` | Qualidade e testes |
 | `<Isac Guedes>`   | Documentação |
 
 > Substitua os campos acima pelos nomes completos e papéis confirmados pelo grupo.
