@@ -7,13 +7,13 @@
 
 | Integrante | Responsabilidade |
 |---|---|
-| `<Ronald Silva da Costa>` | Liderança / integração |
-| `<Luis Gustavo Martins Santana>` | Modelagem e administração |
-| `<Nome completo>` | API / regras de negócio |
-| `<Samuel Ryan da Fonseca Anunciação>` | Qualidade e testes |
-| `<Isac Guedes>`   | Documentação |
+| Ronald Silva da Costa | Liderança / integração |
+| Luis Gustavo Martins Santana | Modelagem, administração e testes automatizados |
+| Ronald Silva e Mariana Silva | API / regras de negócio |
+| Samuel Ryan e Luis Gustavo | Qualidade e testes |
+| Isac Guedes | Documentação |
 
-> Substitua os campos acima pelos nomes completos e papéis confirmados pelo grupo.
+> Os testes automatizados foram implementados por Luis Gustavo Martins Santana, com responsabilidade de qualidade e testes compartilhada com Samuel Ryan da Fonseca Anunciação.
 
 ## Descrição do problema
 
@@ -22,10 +22,29 @@ Esta API REST permite cadastrar e consultar sessões de cinema, incluindo filme,
 ## Tecnologias
 
 - Python 3.12 ou superior
-- Django 6.1
-- Django REST Framework
+- Django 6.1.3
+- Django REST Framework 3.18.3
 - SQLite
 
+## Estrutura do projeto
+
+```text
+cinema-api-django/
+├── config/                 # Configurações e URLs principais do Django
+├── docs/
+│   ├── prints/             # Capturas das requisições e respostas
+│   └── insomnia_cinema_api_collections.yaml
+├── sessoes/
+│   ├── migrations/         # Migrações do banco de dados
+│   ├── admin.py            # Configuração do Django Admin
+│   ├── models.py           # Modelo de sessão de cinema
+│   ├── serializers.py      # Serialização e validações da API
+│   ├── tests.py            # Testes automatizados da API
+│   ├── urls.py             # Rotas da aplicação
+│   └── views.py            # Endpoints e regras de negócio
+├── manage.py
+└── requirements.txt
+```
 ## Instalação e execução
 
 ### 1. Clonar o repositório
@@ -86,7 +105,7 @@ A API ficará disponível em `http://127.0.0.1:8000/`. O painel administrativo f
 
 ### 6. Executar os testes
 
-Os testes automatizados ainda não foram adicionados ao projeto. Quando estiverem disponíveis, execute:
+O projeto possui 21 testes automatizados para CRUD, validações, filtros, resumo, venda de ingressos e respostas para recursos inexistentes. Execute todos com:
 
 ```bash
 python manage.py test
@@ -107,7 +126,7 @@ Os endpoints abaixo estão implementados no projeto. A listagem aceita filtros o
 | POST | `/api/sessoes/{id}/vender_ingresso/` | Vende um ingresso se houver lugar disponível | `200 OK` | `404 Not Found`, `405 Method Not Allowed`, `409 Conflict` |
 | GET | `/api/sessoes/resumo/` | Retorna totais de sessões, lotação e lugares disponíveis | `200 OK` | `405 Method Not Allowed` para outros métodos |
 
-A listagem retorna os objetos diretamente em uma lista. Os filtros `filme` e `sala` usam correspondência parcial sem diferenciar maiúsculas de minúsculas e podem ser combinados. Paginação não está configurada.
+A listagem retorna os objetos diretamente em uma lista. Os filtros `filme` e `sala` usam correspondência parcial sem diferenciar maiúsculas de minúsculas e podem ser combinados. Paginação não está configurada. As sessões são ordenadas pelo horário, da mais próxima para a mais distante. O endpoint de resumo considera todas as sessões cadastradas e não aceita filtros.
 
 ## Formato de uma sessão
 
@@ -127,11 +146,15 @@ Os campos retornados pelo serializador são:
 }
 ```
 
-`id` e `criado_em` são gerados pelo sistema e somente para leitura. `lugares_ocupados` começa em zero e `legendado` em `true`, caso não sejam enviados na criação. O preço deve ser maior que zero, o total de lugares deve ser maior que zero e a ocupação não pode superar a capacidade.
+`id` e `criado_em` são gerados pelo sistema e somente para leitura. `lugares_ocupados` começa em zero e `legendado` em `true`, caso não sejam enviados na criação. O preço deve ser maior que zero, o total de lugares deve ser maior que zero e a ocupação não pode superar a capacidade. `filme` aceita até 150 caracteres e `sala` até 50. O horário deve usar um formato de data e hora reconhecido pelo Django REST Framework; recomenda-se ISO 8601 com fuso horário.
+
+## Django Admin
+
+O modelo de sessões também pode ser gerenciado em `http://127.0.0.1:8000/admin/`. Crie um usuário com `python manage.py createsuperuser` e entre no painel para listar e pesquisar sessões por filme e sala, além de filtrar por sala, idioma legendado e horário.
 
 ## Exemplos de requisição e resposta
 
-> Os exemplos refletem as rotas e regras implementadas no código atual. Como os testes automatizados ainda não foram adicionados, valide os corpos e status das respostas com a API em execução antes da entrega final.
+> Os exemplos refletem as rotas e regras implementadas no código. Os testes automatizados correspondentes podem ser executados com `python manage.py test`.
 
 ### Criar sessão — `POST /api/sessoes/`
 
@@ -152,7 +175,7 @@ Content-Type: application/json
 }
 ```
 
-**Esperado pelo contrato:** `201 Created`, com o objeto da sessão incluindo `id` e `criado_em` gerados pelo servidor.
+**Resposta:** `201 Created`, com o objeto da sessão incluindo `id` e `criado_em` gerados pelo servidor.
 
 ### Listar sessões — `GET /api/sessoes/`
 
@@ -244,7 +267,7 @@ DELETE http://127.0.0.1:8000/api/sessoes/1/
 
 ### Erros de validação — `400 Bad Request`
 
-O checkout valida preço positivo e ocupação dentro da capacidade. Por exemplo, o payload abaixo deve ser rejeitado:
+A API valida preço positivo e ocupação dentro da capacidade. Por exemplo, o payload abaixo deve ser rejeitado:
 
 ```json
 {
@@ -258,7 +281,7 @@ O checkout valida preço positivo e ocupação dentro da capacidade. Por exemplo
 }
 ```
 
-**Esperado pelo contrato:** `400 Bad Request`, com mensagens de validação em português. O formato final do corpo deve ser confirmado na execução.
+**Resposta:** `400 Bad Request`, com mensagens de validação em português nos campos inválidos.
 
 ### Vender ingresso
 
@@ -318,17 +341,34 @@ Com o banco vazio, todos os valores retornados são zero.
 GET http://127.0.0.1:8000/api/sessoes/9999/
 ```
 
-O corpo do erro será documentado após validar a resposta real do DRF neste projeto.
+O DRF retorna `404 Not Found` para um identificador inexistente.
 
-## Coleção de testes e evidências
+## Coleção do Insomnia e evidências
 
-O guia de Qualidade prevê a coleção exportada em `docs/cinema_api_collection.json`, organizada por CRUD, filtros/resumo, venda de ingresso e cenários de erro. Esse arquivo ainda não está presente no checkout.
+A coleção exportada está em [`docs/insomnia_cinema_api_collections.yaml`](docs/insomnia_cinema_api_collections.yaml). Ela está organizada em grupos para CRUD de sessões, filtros e resumo, venda de ingresso e cenários de erro. Para utilizá-la:
 
-Quando a coleção estiver disponível, importe o arquivo no Postman, Insomnia ou Thunder Client e execute as requisições contra `http://127.0.0.1:8000`. Prints dos testes podem ser adicionados em `docs/prints/` após a execução e validação pela equipe.
+1. Instale e abra o Insomnia.
+2. Importe o arquivo YAML da coleção.
+3. Inicie a API localmente com `python manage.py runserver`.
+4. Execute as requisições contra `http://127.0.0.1:8000`.
 
-## Próximas atualizações deste README
+As capturas de tela de requisições e respostas estão disponíveis em [`docs/prints/`](docs/prints/).
+## Cobertura dos testes
 
-- Confirmar o nome e o papel do integrante responsável pela API.
+Os testes em `sessoes/tests.py` verificam:
+
+- operações CRUD, campos gerados pelo servidor e respostas para identificadores inexistentes;
+- validação de preço positivo, capacidade maior que zero e ocupação dentro do limite;
+- filtros por filme e sala, individualmente e em conjunto;
+- resumo com sessões cadastradas e com o banco vazio;
+- venda de ingresso com vaga disponível, sessão lotada e identificador inexistente.
+
+Para executar apenas os testes da aplicação `sessoes`, use:
+
+```bash
+python manage.py test sessoes
+```
+
 - Validar todos os exemplos, status e corpos de resposta com a API em execução e atualizar esta documentação se o comportamento mudar.
 - Adicionar a coleção exportada e, se disponíveis, capturas dos testes.
 - Conferir o resultado com o guia de documentação antes do Pull Request.
