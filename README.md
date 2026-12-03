@@ -17,7 +17,7 @@
 
 ## Descrição do problema
 
-Esta API REST permite cadastrar e consultar sessões de cinema, incluindo filme, sala, horário, preço e capacidade. O projeto também prevê controlar a venda de ingressos para respeitar a lotação e oferecer um resumo das sessões. No estado atual, o CRUD de sessões e validações básicas estão no código; filtros, venda de ingresso e resumo ainda aguardam implementação e validação.
+Esta API REST permite cadastrar e consultar sessões de cinema, incluindo filme, sala, horário, preço e capacidade. A API também filtra sessões por filme e sala, registra vendas de ingressos sem ultrapassar a lotação e fornece um resumo da ocupação e dos lugares disponíveis.
 
 ## Tecnologias
 
@@ -86,7 +86,7 @@ A API ficará disponível em `http://127.0.0.1:8000/`. O painel administrativo f
 
 ### 6. Executar os testes
 
-Quando os testes automatizados forem adicionados, execute:
+Os testes automatizados ainda não foram adicionados ao projeto. Quando estiverem disponíveis, execute:
 
 ```bash
 python manage.py test
@@ -94,20 +94,20 @@ python manage.py test
 
 ## Endpoints
 
-Os endpoints marcados como **Em desenvolvimento** fazem parte do contrato dos guias do projeto, mas ainda não estão implementados no código deste checkout. Os exemplos correspondentes abaixo registram o contrato esperado e precisam ser conferidos com a API e a coleção de testes antes da entrega final.
+Os endpoints abaixo estão implementados no projeto. A listagem aceita filtros opcionais por filme e sala; as rotas de venda de ingresso e resumo também estão disponíveis.
 
-| Método | Endpoint | Descrição | Situação no checkout |
-|---|---|---|---|
-| GET | `/api/sessoes/` | Lista sessões; contrato prevê filtros `filme` e `sala` | CRUD presente; filtros em desenvolvimento |
-| POST | `/api/sessoes/` | Cria uma sessão | Presente |
-| GET | `/api/sessoes/{id}/` | Detalha uma sessão | Presente |
-| PUT | `/api/sessoes/{id}/` | Substitui uma sessão | Presente |
-| PATCH | `/api/sessoes/{id}/` | Atualiza uma sessão parcialmente | Presente |
-| DELETE | `/api/sessoes/{id}/` | Remove uma sessão | Presente |
-| POST | `/api/sessoes/{id}/vender_ingresso/` | Vende um ingresso sem exceder a lotação | Em desenvolvimento |
-| GET | `/api/sessoes/resumo/` | Resume sessões, assentos e lotação | Em desenvolvimento |
+| Método | Endpoint | Descrição | Sucesso | Erros comuns |
+|---|---|---|---|---|
+| GET | `/api/sessoes/` | Lista sessões; aceita os filtros opcionais `?filme=` e `?sala=` | `200 OK` | — |
+| POST | `/api/sessoes/` | Cria uma sessão | `201 Created` | `400 Bad Request` |
+| GET | `/api/sessoes/{id}/` | Detalha uma sessão | `200 OK` | `404 Not Found` |
+| PUT | `/api/sessoes/{id}/` | Substitui uma sessão | `200 OK` | `400 Bad Request`, `404 Not Found` |
+| PATCH | `/api/sessoes/{id}/` | Atualiza uma sessão parcialmente | `200 OK` | `400 Bad Request`, `404 Not Found` |
+| DELETE | `/api/sessoes/{id}/` | Remove uma sessão | `204 No Content` | `404 Not Found` |
+| POST | `/api/sessoes/{id}/vender_ingresso/` | Vende um ingresso se houver lugar disponível | `200 OK` | `404 Not Found`, `405 Method Not Allowed`, `409 Conflict` |
+| GET | `/api/sessoes/resumo/` | Retorna totais de sessões, lotação e lugares disponíveis | `200 OK` | `405 Method Not Allowed` para outros métodos |
 
-A listagem atual retorna os objetos diretamente em uma lista. Paginação não está configurada neste checkout.
+A listagem retorna os objetos diretamente em uma lista. Os filtros `filme` e `sala` usam correspondência parcial sem diferenciar maiúsculas de minúsculas e podem ser combinados. Paginação não está configurada.
 
 ## Formato de uma sessão
 
@@ -131,7 +131,7 @@ Os campos retornados pelo serializador são:
 
 ## Exemplos de requisição e resposta
 
-> Os exemplos de CRUD refletem o serializador e o `ModelViewSet` presentes no checkout. As respostas dinâmicas, a formatação final e os códigos devem ser confirmados com a aplicação em execução antes da entrega. Exemplos de filtros e rotas especiais são contratos planejados, ainda não disponíveis.
+> Os exemplos refletem as rotas e regras implementadas no código atual. Como os testes automatizados ainda não foram adicionados, valide os corpos e status das respostas com a API em execução antes da entrega final.
 
 ### Criar sessão — `POST /api/sessoes/`
 
@@ -178,15 +178,15 @@ GET http://127.0.0.1:8000/api/sessoes/
 ]
 ```
 
-### Filtrar sessões — contrato planejado
+### Filtrar sessões
 
-Os filtros abaixo ainda não estão implementados neste checkout.
+Os filtros podem ser usados separadamente ou em conjunto. A busca por filme e sala ignora maiúsculas e minúsculas e aceita correspondência parcial.
 
 ```http
 GET http://127.0.0.1:8000/api/sessoes/?filme=Inter&sala=Sala%201
 ```
 
-**Contrato esperado:** `200 OK`, retornando apenas sessões cujo filme contenha `Inter` e cuja sala contenha `Sala 1`.
+**Esperado:** `200 OK`, retornando apenas sessões cujo filme contenha `Inter` e cuja sala contenha `Sala 1`.
 
 ### Consultar sessão por ID — `GET /api/sessoes/{id}/`
 
@@ -260,15 +260,15 @@ O checkout valida preço positivo e ocupação dentro da capacidade. Por exemplo
 
 **Esperado pelo contrato:** `400 Bad Request`, com mensagens de validação em português. O formato final do corpo deve ser confirmado na execução.
 
-### Vender ingresso — contrato planejado
+### Vender ingresso
 
-Esta ação ainda não está implementada.
+Esta ação registra a venda de um ingresso e incrementa `lugares_ocupados` em uma unidade quando ainda há lugares disponíveis.
 
 ```http
 POST http://127.0.0.1:8000/api/sessoes/1/vender_ingresso/
 ```
 
-**Contrato esperado quando há lugar:** `200 OK`.
+**Quando há lugar:** `200 OK`.
 
 ```json
 {
@@ -287,7 +287,7 @@ POST http://127.0.0.1:8000/api/sessoes/1/vender_ingresso/
 }
 ```
 
-Quando a sessão estiver lotada, o contrato prevê `409 Conflict`:
+Quando a sessão estiver lotada, a API retorna `409 Conflict`:
 
 ```json
 {
@@ -295,9 +295,9 @@ Quando a sessão estiver lotada, o contrato prevê `409 Conflict`:
 }
 ```
 
-### Resumo das sessões — contrato planejado
+### Resumo das sessões
 
-A rota ainda não está implementada. O formato previsto para `GET /api/sessoes/resumo/` é:
+`GET /api/sessoes/resumo/` retorna o total de sessões, sessões legendadas, sessões lotadas, lugares totais, lugares ocupados e lugares disponíveis:
 
 ```json
 {
@@ -310,7 +310,7 @@ A rota ainda não está implementada. O formato previsto para `GET /api/sessoes/
 }
 ```
 
-Com o banco vazio, o contrato prevê todos os valores como zero.
+Com o banco vazio, todos os valores retornados são zero.
 
 ### Recurso inexistente — `404 Not Found`
 
@@ -328,8 +328,7 @@ Quando a coleção estiver disponível, importe o arquivo no Postman, Insomnia o
 
 ## Próximas atualizações deste README
 
-- Confirmar nomes e papéis dos cinco integrantes.
-- Atualizar a tabela quando filtros, venda e resumo forem implementados.
-- Validar todos os exemplos, status e corpos de resposta contra a API e os testes automatizados.
+- Confirmar o nome e o papel do integrante responsável pela API.
+- Validar todos os exemplos, status e corpos de resposta com a API em execução e atualizar esta documentação se o comportamento mudar.
 - Adicionar a coleção exportada e, se disponíveis, capturas dos testes.
 - Conferir o resultado com o guia de documentação antes do Pull Request.
