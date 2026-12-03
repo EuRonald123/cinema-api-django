@@ -1,3 +1,175 @@
-from django.test import TestCase
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
 
-# Create your tests here.
+from .models import Sessao
+
+
+class SessaoCRUDTests(APITestCase):
+    def setUp(self):
+        self.payload = {
+            'filme': 'Filme de teste',
+            'sala': 'Sala 1',
+            'horario': '2030-05-01T20:00:00-03:00',
+            'preco_ingresso': '25.50',
+            'lugares_total': 100,
+            'lugares_ocupados': 10,
+            'legendado': True,
+        }
+
+    def criar_sessao(self):
+        response = self.client.post(
+            reverse('sessao-list'),
+            self.payload,
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        return response.data
+
+    def test_listar_sessoes(self):
+        self.criar_sessao()
+
+        response = self.client.get(reverse('sessao-list'))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIsInstance(response.data, list)
+        self.assertEqual(len(response.data), 1)
+
+    def test_criar_sessao_valida_retorna_campos_gerados(self):
+        response = self.client.post(
+            reverse('sessao-list'),
+            self.payload,
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertIn('id', response.data)
+        self.assertIsInstance(response.data['id'], int)
+        self.assertIn('criado_em', response.data)
+        self.assertTrue(response.data['criado_em'])
+
+    def test_criar_sessao_ignora_id_e_criado_em_enviados(self):
+        existente = self.criar_sessao()
+        payload = {
+            **self.payload,
+            'id': 999,
+            'criado_em': '2000-01-01T00:00:00Z',
+        }
+
+        response = self.client.post(
+            reverse('sessao-list'),
+            payload,
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertNotEqual(response.data['id'], 999)
+        self.assertGreater(response.data['id'], existente['id'])
+        self.assertNotEqual(response.data['criado_em'], payload['criado_em'])
+
+    def test_detalhar_sessao_existente_retorna_contrato_completo(self):
+        sessao = self.criar_sessao()
+
+        response = self.client.get(
+            reverse('sessao-detail', args=[sessao['id']])
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            set(response.data),
+            {
+                'id',
+                'filme',
+                'sala',
+                'horario',
+                'preco_ingresso',
+                'lugares_total',
+                'lugares_ocupados',
+                'legendado',
+                'criado_em',
+            },
+        )
+
+    def test_detalhar_sessao_inexistente_retorna_404(self):
+        response = self.client.get(reverse('sessao-detail', args=[9999]))
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_substituir_sessao_com_put(self):
+        sessao = self.criar_sessao()
+        payload = {
+            **self.payload,
+            'filme': 'Filme atualizado',
+            'sala': 'Sala 2',
+            'preco_ingresso': '30.00',
+        }
+
+        response = self.client.put(
+            reverse('sessao-detail', args=[sessao['id']]),
+            payload,
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['filme'], payload['filme'])
+        self.assertEqual(response.data['sala'], payload['sala'])
+        self.assertEqual(response.data['preco_ingresso'], payload['preco_ingresso'])
+        sessao_atualizada = Sessao.objects.get(pk=sessao['id'])
+        self.assertEqual(sessao_atualizada.filme, payload['filme'])
+        self.assertEqual(sessao_atualizada.sala, payload['sala'])
+        self.assertEqual(
+            str(sessao_atualizada.preco_ingresso),
+            payload['preco_ingresso'],
+        )
+
+    def test_put_incompleto_retorna_400(self):
+        sessao = self.criar_sessao()
+
+        response = self.client.put(
+            reverse('sessao-detail', args=[sessao['id']]),
+            {'filme': 'Somente filme'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_patch_altera_apenas_preco_ingresso(self):
+        sessao = self.criar_sessao()
+        payload = {'preco_ingresso': '35.00'}
+
+        response = self.client.patch(
+            reverse('sessao-detail', args=[sessao['id']]),
+            payload,
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['preco_ingresso'], payload['preco_ingresso'])
+        for campo, valor in self.payload.items():
+            if campo != 'preco_ingresso':
+                self.assertEqual(response.data[campo], valor)
+        sessao_atualizada = Sessao.objects.get(pk=sessao['id'])
+        self.assertEqual(
+            str(sessao_atualizada.preco_ingresso),
+            payload['preco_ingresso'],
+        )
+        self.assertEqual(sessao_atualizada.filme, self.payload['filme'])
+        self.assertEqual(sessao_atualizada.sala, self.payload['sala'])
+
+    def test_remover_sessao_retorna_204_e_remove_recurso(self):
+        sessao = self.criar_sessao()
+        detail_url = reverse('sessao-detail', args=[sessao['id']])
+
+        response = self.client.delete(detail_url)
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(response.data)
+        self.assertEqual(
+            self.client.get(detail_url).status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
+
+    def test_delete_na_lista_retorna_405(self):
+        response = self.client.delete(reverse('sessao-list'))
+
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
