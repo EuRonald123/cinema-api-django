@@ -1,4 +1,5 @@
 from django.db.models import F, Sum
+from django.db.models.deletion import ProtectedError
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
@@ -12,17 +13,33 @@ from .serializers import (
 )
 
 
-class FilmeViewSet(viewsets.ModelViewSet):
+class ProtectDeleteMixin:
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {
+                    'erro': (
+                        'Não é possível remover este registro porque ele está '
+                        'em uso por outros registros.'
+                    )
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+
+class FilmeViewSet(ProtectDeleteMixin, viewsets.ModelViewSet):
     queryset = Filme.objects.all()
     serializer_class = FilmeSerializer
 
 
-class SalaViewSet(viewsets.ModelViewSet):
+class SalaViewSet(ProtectDeleteMixin, viewsets.ModelViewSet):
     queryset = Sala.objects.all()
     serializer_class = SalaSerializer
 
 
-class SessaoViewSet(viewsets.ModelViewSet):
+class SessaoViewSet(ProtectDeleteMixin, viewsets.ModelViewSet):
     queryset = Sessao.objects.all()
     serializer_class = SessaoSerializer
 
