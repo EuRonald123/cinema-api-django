@@ -2,7 +2,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Filme, Sala, Sessao
+from .models import Filme, Ingresso, Sala, Sessao
 
 
 class SessaoCRUDTests(APITestCase):
@@ -534,3 +534,346 @@ class SessaoRegrasEFiltrosTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+class FilmeAPITests(APITestCase):
+    def setUp(self):
+        self.payload = {
+            'titulo': 'Interestelar',
+            'duracao_min': 169,
+            'classificacao': '12',
+            'sinopse': 'Uma equipe viaja por um buraco de minhoca no espaco.',
+        }
+
+    def test_crud_completo_filme(self):
+        create_resp = self.client.post(
+            reverse('filme-list'),
+            self.payload,
+            format='json',
+        )
+        self.assertEqual(create_resp.status_code, status.HTTP_201_CREATED)
+        filme_id = create_resp.data['id']
+
+        list_resp = self.client.get(reverse('filme-list'))
+        self.assertEqual(list_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(list_resp.data), 1)
+
+        detail_url = reverse('filme-detail', args=[filme_id])
+        detail_resp = self.client.get(detail_url)
+        self.assertEqual(detail_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(detail_resp.data['titulo'], self.payload['titulo'])
+
+        put_resp = self.client.put(
+            detail_url,
+            {**self.payload, 'titulo': 'Interestelar IMAX', 'duracao_min': 170},
+            format='json',
+        )
+        self.assertEqual(put_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(put_resp.data['titulo'], 'Interestelar IMAX')
+
+        patch_resp = self.client.patch(
+            detail_url,
+            {'classificacao': '14'},
+            format='json',
+        )
+        self.assertEqual(patch_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(patch_resp.data['classificacao'], '14')
+
+        delete_resp = self.client.delete(detail_url)
+        self.assertEqual(delete_resp.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(
+            self.client.get(detail_url).status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
+
+    def test_criar_filme_duracao_invalida_retorna_400(self):
+        response = self.client.post(
+            reverse('filme-list'),
+            {**self.payload, 'duracao_min': 0},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('duracao_min', response.data)
+
+
+class SalaAPITests(APITestCase):
+    def setUp(self):
+        self.payload = {
+            'nome': 'Sala IMAX 1',
+            'capacidade': 120,
+            'tipo': 'imax',
+            'ativa': True,
+        }
+
+    def test_crud_completo_sala(self):
+        create_resp = self.client.post(
+            reverse('sala-list'),
+            self.payload,
+            format='json',
+        )
+        self.assertEqual(create_resp.status_code, status.HTTP_201_CREATED)
+        sala_id = create_resp.data['id']
+
+        detail_url = reverse('sala-detail', args=[sala_id])
+        self.assertEqual(self.client.get(detail_url).status_code, status.HTTP_200_OK)
+
+        patch_resp = self.client.patch(
+            detail_url,
+            {'ativa': False},
+            format='json',
+        )
+        self.assertEqual(patch_resp.status_code, status.HTTP_200_OK)
+        self.assertFalse(patch_resp.data['ativa'])
+
+        delete_resp = self.client.delete(detail_url)
+        self.assertEqual(delete_resp.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_criar_sala_capacidade_invalida_retorna_400(self):
+        response = self.client.post(
+            reverse('sala-list'),
+            {**self.payload, 'capacidade': 0},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('capacidade', response.data)
+
+    def test_criar_sala_com_nome_duplicado_retorna_400(self):
+        self.assertEqual(
+            self.client.post(reverse('sala-list'), self.payload, format='json').status_code,
+            status.HTTP_201_CREATED,
+        )
+
+        response = self.client.post(
+            reverse('sala-list'),
+            {**self.payload, 'capacidade': 80},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('nome', response.data)
+
+
+class IngressoAPITests(APITestCase):
+    def setUp(self):
+        self.filme = Filme.objects.create(
+            titulo='Duna Parte 2',
+            duracao_min=166,
+            classificacao='14',
+            sinopse='Continua a jornada em Arrakis.',
+        )
+        self.sala = Sala.objects.create(
+            nome='Sala 1',
+            capacidade=80,
+            tipo='3d',
+            ativa=True,
+        )
+        self.sessao = Sessao.objects.create(
+            filme=self.filme,
+            sala=self.sala,
+            horario='2030-05-01T20:00:00-03:00',
+            preco_ingresso='40.00',
+            lugares_total=80,
+            lugares_ocupados=0,
+            legendado=True,
+        )
+        self.outra_sessao = Sessao.objects.create(
+            filme=self.filme,
+            sala=self.sala,
+            horario='2030-05-02T20:00:00-03:00',
+            preco_ingresso='40.00',
+            lugares_total=80,
+            lugares_ocupados=0,
+            legendado=False,
+        )
+        self.payload = {
+            'sessao': self.sessao.id,
+            'codigo': 'ING-0001',
+            'assento': 'A1',
+            'tipo': 'inteira',
+            'valor_pago': '40.00',
+        }
+
+    def test_crud_completo_ingresso_e_filtro_por_sessao(self):
+        create_resp = self.client.post(
+            reverse('ingresso-list'),
+            self.payload,
+            format='json',
+        )
+        self.assertEqual(create_resp.status_code, status.HTTP_201_CREATED)
+        self.assertIn('data_compra', create_resp.data)
+        ingresso_id = create_resp.data['id']
+
+        self.client.post(
+            reverse('ingresso-list'),
+            {**self.payload, 'sessao': self.outra_sessao.id, 'codigo': 'ING-0002', 'assento': 'B1'},
+            format='json',
+        )
+
+        filtro_resp = self.client.get(
+            reverse('ingresso-list'),
+            {'sessao': self.sessao.id},
+        )
+        self.assertEqual(filtro_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(filtro_resp.data), 1)
+        self.assertEqual(filtro_resp.data[0]['id'], ingresso_id)
+
+        filtro_invalido = self.client.get(reverse('ingresso-list'), {'sessao': 'abc'})
+        self.assertEqual(filtro_invalido.status_code, status.HTTP_200_OK)
+        self.assertEqual(filtro_invalido.data, [])
+
+        detail_url = reverse('ingresso-detail', args=[ingresso_id])
+        patch_resp = self.client.patch(
+            detail_url,
+            {'tipo': 'meia', 'valor_pago': '20.00'},
+            format='json',
+        )
+        self.assertEqual(patch_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(patch_resp.data['tipo'], 'meia')
+
+        delete_resp = self.client.delete(detail_url)
+        self.assertEqual(delete_resp.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_criar_ingresso_valor_pago_invalido_retorna_400(self):
+        for valor in ('0.00', '-10.00'):
+            with self.subTest(valor=valor):
+                response = self.client.post(
+                    reverse('ingresso-list'),
+                    {**self.payload, 'valor_pago': valor},
+                    format='json',
+                )
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn('valor_pago', response.data)
+
+    def test_criar_ingresso_com_sessao_inexistente_retorna_400(self):
+        response = self.client.post(
+            reverse('ingresso-list'),
+            {**self.payload, 'sessao': 9999},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('sessao', response.data)
+
+    def test_criar_ingresso_com_codigo_duplicado_retorna_400(self):
+        self.assertEqual(
+            self.client.post(reverse('ingresso-list'), self.payload, format='json').status_code,
+            status.HTTP_201_CREATED,
+        )
+
+        response = self.client.post(
+            reverse('ingresso-list'),
+            {**self.payload, 'assento': 'A2'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('codigo', response.data)
+
+    def test_assento_duplicado_na_mesma_sessao_retorna_400_mas_permite_em_outra_sessao(self):
+        self.assertEqual(
+            self.client.post(reverse('ingresso-list'), self.payload, format='json').status_code,
+            status.HTTP_201_CREATED,
+        )
+
+        # Mesmo assento na mesma sessao -> 400
+        dup_resp = self.client.post(
+            reverse('ingresso-list'),
+            {**self.payload, 'codigo': 'ING-0002'},
+            format='json',
+        )
+        self.assertEqual(dup_resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # Mesmo assento em outra sessao -> 201 OK
+        outra_resp = self.client.post(
+            reverse('ingresso-list'),
+            {**self.payload, 'sessao': self.outra_sessao.id, 'codigo': 'ING-0003'},
+            format='json',
+        )
+        self.assertEqual(outra_resp.status_code, status.HTTP_201_CREATED)
+
+        # PATCH tentando mover outro ingresso para um assento ja ocupado na mesma sessao -> 400
+        segundo_resp = self.client.post(
+            reverse('ingresso-list'),
+            {**self.payload, 'codigo': 'ING-0004', 'assento': 'A2'},
+            format='json',
+        )
+        self.assertEqual(segundo_resp.status_code, status.HTTP_201_CREATED)
+        patch_dup = self.client.patch(
+            reverse('ingresso-detail', args=[segundo_resp.data['id']]),
+            {'assento': 'A1'},
+            format='json',
+        )
+        self.assertEqual(patch_dup.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class IntegridadeProtectTests(APITestCase):
+    def setUp(self):
+        self.filme = Filme.objects.create(
+            titulo='Oppenheimer',
+            duracao_min=180,
+            classificacao='16',
+            sinopse='Biografia de J. Robert Oppenheimer.',
+        )
+        self.sala = Sala.objects.create(
+            nome='Sala VIP',
+            capacidade=60,
+            tipo='imax',
+            ativa=True,
+        )
+        self.sessao = Sessao.objects.create(
+            filme=self.filme,
+            sala=self.sala,
+            horario='2030-06-01T19:00:00-03:00',
+            preco_ingresso='45.00',
+            lugares_total=60,
+            lugares_ocupados=1,
+            legendado=True,
+        )
+        self.ingresso = Ingresso.objects.create(
+            sessao=self.sessao,
+            codigo='VIP-001',
+            assento='C5',
+            tipo='inteira',
+            valor_pago='45.00',
+        )
+
+    def test_deletar_filme_em_uso_retorna_409_e_mantem_registro(self):
+        response = self.client.delete(reverse('filme-detail', args=[self.filme.id]))
+
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertIn('erro', response.data)
+        self.assertTrue(Filme.objects.filter(pk=self.filme.id).exists())
+
+    def test_deletar_sala_em_uso_retorna_409_e_mantem_registro(self):
+        response = self.client.delete(reverse('sala-detail', args=[self.sala.id]))
+
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertIn('erro', response.data)
+        self.assertTrue(Sala.objects.filter(pk=self.sala.id).exists())
+
+    def test_deletar_sessao_em_uso_retorna_409_e_mantem_registro(self):
+        response = self.client.delete(reverse('sessao-detail', args=[self.sessao.id]))
+
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertIn('erro', response.data)
+        self.assertTrue(Sessao.objects.filter(pk=self.sessao.id).exists())
+
+    def test_deletar_hierarquia_apos_remover_dependentes_retorna_204(self):
+        self.assertEqual(
+            self.client.delete(reverse('ingresso-detail', args=[self.ingresso.id])).status_code,
+            status.HTTP_204_NO_CONTENT,
+        )
+        self.assertEqual(
+            self.client.delete(reverse('sessao-detail', args=[self.sessao.id])).status_code,
+            status.HTTP_204_NO_CONTENT,
+        )
+        self.assertEqual(
+            self.client.delete(reverse('filme-detail', args=[self.filme.id])).status_code,
+            status.HTTP_204_NO_CONTENT,
+        )
+        self.assertEqual(
+            self.client.delete(reverse('sala-detail', args=[self.sala.id])).status_code,
+            status.HTTP_204_NO_CONTENT,
+        )
