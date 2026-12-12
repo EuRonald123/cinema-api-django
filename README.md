@@ -1,58 +1,82 @@
 # API REST de Cinema — Grupo 12
-
-**Tema:** Grupo 12 — Cinema (Controle de Sessões e Lotação de Salas)
-**Entrega:** 1
+**Tema:** Grupo 12 — Cinema (Controle de Sessões e Lotação de Salas)\
+**Entrega:** 2
 
 ## Integrantes
 
-| Integrante | Responsabilidade |
+| Integrante | Responsabilidade | parte 1
 |---|---|
 | Ronald Silva da Costa | Liderança / integração |
-| Luis Gustavo Martins Santana | Modelagem, administração e testes automatizados |
-| Ronald Silva e Mariana Silva | API / regras de negócio |
+| Luis Gustavo  Santana e Ronald Silvaq
+
+
+| Modelagem, administração e testes automatizados |
+| Ronald Silva e Isac Guedes | API / regras de negócio |
 | Samuel Ryan e Luis Gustavo | Qualidade e testes |
-| Isac Guedes | Documentação |
+| Mariana Silva | Documentação |
 
-## Descrição do problema
 
-Esta API REST permite cadastrar e consultar sessões de cinema, incluindo filme, sala, horário, preço e capacidade. A API também filtra sessões por filme e sala, registra vendas de ingressos sem ultrapassar a lotação e fornece um resumo da ocupação e dos lugares disponíveis.
+## 1. Descrição do problema
 
-## Tecnologias
+Esta API REST foi desenvolvida para gerenciar as operações básicas de um sistema de cinema.
+
+Na primeira entrega, o projeto permitia cadastrar e consultar sessões de cinema, incluindo informações sobre filme, sala, horário, preço e capacidade. Também oferecia filtros por filme e sala, controle de ocupação, venda de ingressos e resumo dos lugares disponíveis.
+
+Na segunda entrega, a aplicação foi ampliada para oferecer o gerenciamento de quatro entidades: **Filmes, Salas, Sessões e Ingressos**.
+
+Também foram implementados relacionamentos entre essas entidades, validações adicionais, novas rotas, proteção contra exclusão de registros relacionados e uma nova estrutura de banco de dados utilizando MySQL.
+
+## 2. Tecnologias utilizadas
 
 - Python 3.12 ou superior
-- Django 6.1.3
+- Django 6.0.11
 - Django REST Framework 3.18.3
-- SQLite
+- MySQL 8.0
+- mysqlclient 2.3.2
+- python-dotenv 1.2.4
+- Docker e Docker Compose
+- Insomnia para testes manuais das requisições
 
-## Estrutura do projeto
+## 3. Estrutura do projeto
 
 ```text
 cinema-api-django/
-├── config/                 # Configurações e URLs principais do Django
+├── config/
+│   ├── settings.py
+│   └── urls.py
 ├── docs/
-│   ├── prints/             # Capturas das requisições e respostas
-│   └── insomnia_cinema_api_collections.yaml
+│   ├── prints/
+│   ├── insomnia_cinema_api_collections.yaml
+│   ├── modelagem-e-funcionalidades.md
+│   └── testes-e-exemplos.md
+├── docker/
+│   └── init/
 ├── sessoes/
-│   ├── migrations/         # Migrações do banco de dados
-│   ├── admin.py            # Configuração do Django Admin
-│   ├── models.py           # Modelo de sessão de cinema
-│   ├── serializers.py      # Serialização e validações da API
-│   ├── tests.py            # Testes automatizados da API
-│   ├── urls.py             # Rotas da aplicação
-│   └── views.py            # Endpoints e regras de negócio
+│   ├── migrations/
+│   ├── admin.py
+│   ├── models.py
+│   ├── serializers.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── .env.example
+├── docker-compose.yml
 ├── manage.py
 └── requirements.txt
 ```
-## Instalação e execução
 
-### 1. Clonar o repositório
+*Observação: os documentos de modelagem e testes devem ser adicionados à pasta `docs` quando suas respectivas etapas de documentação forem concluídas.*
+
+## 4. Instalação e execução
+
+### 4.1. Clonar o repositório
 
 ```bash
 git clone https://github.com/EuRonald123/cinema-api-django.git
 cd cinema-api-django
 ```
 
-### 2. Criar e ativar o ambiente virtual
+### 4.2. Criar e ativar o ambiente virtual
 
 **Windows — PowerShell:**
 
@@ -61,7 +85,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-Se o PowerShell bloquear a ativação por política de execução, consulte a documentação da sua instalação do Python ou use o Git Bash.
+Se o PowerShell bloquear a ativação por política de execução, consulte a documentação da sua instalação do Python ou utilize o Git Bash.
 
 **Windows — Git Bash:**
 
@@ -77,94 +101,405 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Instalar dependências e preparar o banco
+### 4.3. Instalar as dependências
+
+Com o ambiente virtual ativado:
 
 ```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
+
+### 4.4. Configurar as variáveis de ambiente
+
+O projeto utiliza um arquivo `.env` para armazenar as configurações de conexão com o banco de dados.
+
+Crie uma cópia do arquivo de exemplo:
+
+**Windows — PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**Linux, macOS ou Git Bash:**
+
+```bash
+cp .env.example .env
+```
+
+Edite o arquivo `.env` localmente e preencha as variáveis necessárias, utilizando os mesmos valores de conexão para o MySQL e para a aplicação.
+
+As variáveis previstas no arquivo `.env.example` são:
+
+```env
+MYSQL_ROOT_PASSWORD=
+MYSQL_DATABASE=cinema_db
+MYSQL_USER=cinema_user
+MYSQL_PASSWORD=
+MYSQL_PORT=3306
+
+DB_NAME=cinema_db
+DB_USER=cinema_user
+DB_PASSWORD=
+DB_HOST=127.0.0.1
+DB_PORT=3306
+```
+
+**Importante:** o arquivo `.env` contém configurações locais e não deve ser enviado ao GitHub. Utilize o `.env.example` como modelo, sem inserir senhas reais no repositório.
+
+### 4.5. Iniciar o banco de dados MySQL
+
+O projeto disponibiliza um arquivo `docker-compose.yml` para executar o MySQL 8.0 em um contêiner.
+
+Com o Docker Desktop em execução, utilize:
+
+```bash
+docker compose up -d
+```
+
+Para verificar os contêineres:
+
+```bash
+docker compose ps
+```
+
+### 4.6. Aplicar as migrações
+
+Após iniciar o banco de dados e configurar as variáveis de ambiente, execute:
+
+```bash
 python manage.py migrate
 ```
 
-### 4. (Opcional) Criar um usuário do Django Admin
+Esse comando aplica as migrações do Django e prepara as tabelas necessárias para o funcionamento da aplicação.
+
+### 4.7. Criar um usuário administrativo (opcional)
 
 ```bash
 python manage.py createsuperuser
 ```
 
-Informe as credenciais localmente quando solicitado. Não compartilhe nem inclua usuário ou senha neste README.
+Informe as credenciais localmente quando solicitado.
 
-### 5. Executar a aplicação
+### 4.8. Executar a aplicação
 
 ```bash
 python manage.py runserver
 ```
 
-A API ficará disponível em `http://127.0.0.1:8000/`. O painel administrativo fica em `http://127.0.0.1:8000/admin/`.
+A API ficará disponível em:
 
-### 6. Executar os testes
+`http://127.0.0.1:8000/`
 
-O projeto possui 21 testes automatizados para CRUD, validações, filtros, resumo, venda de ingressos e respostas para recursos inexistentes. Execute todos com:
+O painel administrativo ficará disponível em:
 
-```bash
-python manage.py test
+`http://127.0.0.1:8000/admin/`
+
+## 5. Evolução da Entrega 1 para a Entrega 2
+
+A segunda entrega ampliou a estrutura inicial da API, adicionando novas entidades, relacionamentos e recursos de gerenciamento.
+
+| Aspecto | Entrega 1 | Entrega 2 |
+|---|---|---|
+| Banco de dados | SQLite | MySQL 8.0 |
+| Entidades principais | Sessão | Filme, Sala, Sessão e Ingresso |
+| Filme e sala | Informações textuais na sessão | Relacionamentos por chave estrangeira |
+| Ingressos | Controle de ocupação da sessão | Entidade própria para armazenar ingressos |
+| API | CRUD de sessões | CRUD das quatro entidades |
+| Validações | Regras básicas da sessão | Validações específicas para cada entidade |
+| Exclusão | Remoção de sessões | Proteção contra exclusão de registros relacionados |
+| Documentação | Endpoints de sessões | Modelagem, relacionamentos e novos endpoints |
+
+### 5.1. Migração do SQLite para MySQL
+
+Na Entrega 1, o projeto utilizava SQLite como banco de dados.
+
+Na Entrega 2, a configuração foi modificada para utilizar MySQL 8.0, com conexão administrada por variáveis de ambiente e suporte à execução do banco por meio do Docker Compose.
+
+As principais alterações foram:
+
+- Substituição da configuração SQLite pelo mecanismo `django.db.backends.mysql`.
+- Inclusão da dependência `mysqlclient`.
+- Utilização de `python-dotenv` para carregar as variáveis do arquivo `.env`.
+- Criação do arquivo `.env.example`.
+- Configuração do MySQL no `docker-compose.yml`.
+- Utilização de migrações do Django para criar e atualizar a estrutura das tabelas.
+
+**Importante:** a mudança do mecanismo de banco de dados e a aplicação das migrações não significam, por si só, que os registros antigos do SQLite foram transferidos automaticamente para o MySQL. A transferência de dados existentes exige um procedimento específico.
+
+### 5.2. Novas entidades
+
+A modelagem passou a contar com quatro entidades:
+
+- **Filme:** armazena os dados dos filmes disponíveis.
+- **Sala:** armazena informações sobre as salas e suas capacidades.
+- **Sessão:** relaciona um filme a uma sala em determinado horário.
+- **Ingresso:** armazena os ingressos associados às sessões.
+
+### 5.3. Relacionamentos
+
+Os relacionamentos foram implementados utilizando `ForeignKey`:
+
+- Um filme pode possuir várias sessões.
+- Uma sala pode possuir várias sessões.
+- Uma sessão pode possuir vários ingressos.
+
+As chaves estrangeiras utilizam `on_delete=models.PROTECT`, impedindo a exclusão de registros que ainda estejam relacionados a outros registros.
+
+## 6. Modelagem do banco de dados
+
+### 6.1. Filme
+
+Armazena as informações dos filmes.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | Chave primária | Identificador do filme |
+| titulo | CharField | Nome do filme |
+| duracao_min | PositiveIntegerField | Duração em minutos |
+| classificacao | CharField | Classificação indicativa |
+| sinopse | TextField | Descrição do filme |
+
+### 6.2. Sala
+
+Armazena os dados das salas de cinema.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | Chave primária | Identificador da sala |
+| nome | CharField | Nome da sala, único |
+| capacidade | PositiveIntegerField | Capacidade máxima |
+| tipo | CharField | Tipo da sala: 2D, 3D ou IMAX |
+| ativa | BooleanField | Indica se a sala está ativa |
+
+### 6.3. Sessão
+
+Representa a exibição de um filme em uma sala.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | Chave primária | Identificador da sessão |
+| filme | ForeignKey | Referência ao filme |
+| sala | ForeignKey | Referência à sala |
+| horario | DateTimeField | Data e horário da sessão |
+| preco_ingresso | DecimalField | Preço do ingresso |
+| lugares_total | PositiveIntegerField | Total de lugares |
+| lugares_ocupados | PositiveIntegerField | Lugares ocupados |
+| legendado | BooleanField | Indica se a sessão é legendada |
+| criado_em | DateTimeField | Data de criação |
+
+### 6.4. Ingresso
+
+Armazena os ingressos associados às sessões.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | Chave primária | Identificador do ingresso |
+| sessao | ForeignKey | Referência à sessão |
+| codigo | CharField | Código único do ingresso |
+| assento | CharField | Identificação do assento |
+| tipo | CharField | Inteira ou meia |
+| valor_pago | DecimalField | Valor pago |
+| data_compra | DateTimeField | Data da compra |
+
+A combinação entre sessão e assento possui uma restrição de unicidade. Isso impede que o mesmo assento seja cadastrado mais de uma vez para a mesma sessão.
+
+### 6.5. Diagrama de relacionamentos
+
+```mermaid
+erDiagram
+    FILME ||--o{ SESSAO : possui
+    SALA ||--o{ SESSAO : recebe
+    SESSAO ||--o{ INGRESSO : possui
+
+    FILME {
+        int id PK
+        string titulo
+        int duracao_min
+        string classificacao
+        text sinopse
+    }
+
+    SALA {
+        int id PK
+        string nome
+        int capacidade
+        string tipo
+        boolean ativa
+    }
+
+    SESSAO {
+        int id PK
+        int filme_id FK
+        int sala_id FK
+        datetime horario
+        decimal preco_ingresso
+        int lugares_total
+        int lugares_ocupados
+        boolean legendado
+        datetime criado_em
+    }
+
+    INGRESSO {
+        int id PK
+        int sessao_id FK
+        string codigo
+        string assento
+        string tipo
+        decimal valor_pago
+        datetime data_compra
+    }
 ```
 
-## Endpoints
+## 7. Endpoints da API
 
-Os endpoints abaixo estão implementados no projeto. A listagem aceita filtros opcionais por filme e sala; as rotas de venda de ingresso e resumo também estão disponíveis.
+As rotas estão organizadas por meio do Django REST Framework e seus ViewSets.
 
-| Método | Endpoint | Descrição | Sucesso | Erros comuns |
-|---|---|---|---|---|
-| GET | `/api/sessoes/` | Lista sessões; aceita os filtros opcionais `?filme=` e `?sala=` | `200 OK` | — |
-| POST | `/api/sessoes/` | Cria uma sessão | `201 Created` | `400 Bad Request` |
-| GET | `/api/sessoes/{id}/` | Detalha uma sessão | `200 OK` | `404 Not Found` |
-| PUT | `/api/sessoes/{id}/` | Substitui uma sessão | `200 OK` | `400 Bad Request`, `404 Not Found` |
-| PATCH | `/api/sessoes/{id}/` | Atualiza uma sessão parcialmente | `200 OK` | `400 Bad Request`, `404 Not Found` |
-| DELETE | `/api/sessoes/{id}/` | Remove uma sessão | `204 No Content` | `404 Not Found` |
-| POST | `/api/sessoes/{id}/vender_ingresso/` | Vende um ingresso se houver lugar disponível | `200 OK` | `404 Not Found`, `405 Method Not Allowed`, `409 Conflict` |
-| GET | `/api/sessoes/resumo/` | Retorna totais de sessões, lotação e lugares disponíveis | `200 OK` | `405 Method Not Allowed` para outros métodos |
+A URL-base é:
 
-A listagem retorna os objetos diretamente em uma lista. Os filtros `filme` e `sala` usam correspondência parcial sem diferenciar maiúsculas de minúsculas e podem ser combinados. Paginação não está configurada. As sessões são ordenadas pelo horário, da mais próxima para a mais distante. O endpoint de resumo considera todas as sessões cadastradas e não aceita filtros.
+`http://127.0.0.1:8000/api/`
 
-## Formato de uma sessão
+### 7.1. Filmes
 
-Os campos retornados pelo serializador são:
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | `/api/filmes/` | Lista os filmes |
+| POST | `/api/filmes/` | Cadastra um filme |
+| GET | `/api/filmes/{id}/` | Consulta um filme |
+| PUT | `/api/filmes/{id}/` | Substitui os dados de um filme |
+| PATCH | `/api/filmes/{id}/` | Atualiza parcialmente um filme |
+| DELETE | `/api/filmes/{id}/` | Exclui um filme, se não estiver relacionado |
+
+### 7.2. Salas
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | `/api/salas/` | Lista as salas |
+| POST | `/api/salas/` | Cadastra uma sala |
+| GET | `/api/salas/{id}/` | Consulta uma sala |
+| PUT | `/api/salas/{id}/` | Substitui os dados de uma sala |
+| PATCH | `/api/salas/{id}/` | Atualiza parcialmente uma sala |
+| DELETE | `/api/salas/{id}/` | Exclui uma sala, se não estiver relacionada |
+
+### 7.3. Sessões
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | `/api/sessoes/` | Lista as sessões |
+| POST | `/api/sessoes/` | Cadastra uma sessão |
+| GET | `/api/sessoes/{id}/` | Consulta uma sessão |
+| PUT | `/api/sessoes/{id}/` | Substitui os dados de uma sessão |
+| PATCH | `/api/sessoes/{id}/` | Atualiza parcialmente uma sessão |
+| DELETE | `/api/sessoes/{id}/` | Exclui uma sessão, se não possuir ingressos relacionados |
+| POST | `/api/sessoes/{id}/vender_ingresso/` | Incrementa a ocupação quando há vaga |
+| GET | `/api/sessoes/resumo/` | Retorna o resumo das sessões |
+
+### 7.4. Ingressos
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | `/api/ingressos/` | Lista os ingressos |
+| POST | `/api/ingressos/` | Cadastra um ingresso |
+| GET | `/api/ingressos/{id}/` | Consulta um ingresso |
+| PUT | `/api/ingressos/{id}/` | Substitui os dados de um ingresso |
+| PATCH | `/api/ingressos/{id}/` | Atualiza parcialmente um ingresso |
+| DELETE | `/api/ingressos/{id}/` | Exclui um ingresso |
+
+Os códigos de resposta comuns são `200 OK`, `201 Created`, `204 No Content`, `400 Bad Request`, `404 Not Found` e `409 Conflict`, conforme a operação e as validações.
+
+## 8. Filtros de sessões
+
+A listagem de sessões permite utilizar os filtros `filme` e `sala`.
+
+Exemplo:
+
+```http
+GET /api/sessoes/?filme=Interestelar&sala=Sala%201
+```
+
+Os filtros podem ser combinados.
+
+O comportamento depende do valor informado:
+
+- Quando o valor é numérico, a API interpreta como identificador do filme ou da sala.
+- Quando o valor não é numérico, a API realiza uma busca parcial, sem diferenciar letras maiúsculas e minúsculas, pelo título do filme ou nome da sala.
+
+## 9. Regras de negócio e validações
+
+Os serializers e as views implementam validações para proteger os dados e manter a consistência das operações.
+
+Entre as regras implementadas estão:
+
+- A duração do filme deve ser maior que zero.
+- A capacidade da sala deve ser maior que zero.
+- O preço da sessão deve ser maior que zero.
+- O total de lugares da sessão deve ser maior que zero.
+- A quantidade de lugares ocupados não pode ultrapassar o total de lugares.
+- O total de lugares da sessão não pode superar a capacidade da sala.
+- O ingresso deve estar associado a uma sessão existente.
+- O valor pago pelo ingresso deve ser maior que zero.
+- O mesmo assento não pode ser cadastrado duas vezes na mesma sessão.
+- Filmes, salas e sessões relacionados a outros registros não podem ser excluídos enquanto houver dependências protegidas.
+
+### 9.1. Proteção contra exclusões
+
+A API utiliza uma lógica de proteção para impedir a exclusão de filmes, salas ou sessões que possuam registros relacionados.
+
+Quando a exclusão é impedida por essa regra, a API retorna `409 Conflict`, acompanhado de uma mensagem informando que o registro está em uso.
+
+### 9.2. Venda de ingresso
+
+A rota:
+
+`POST /api/sessoes/{id}/vender_ingresso/`
+
+verifica se ainda existem lugares disponíveis.
+
+Quando há disponibilidade, a quantidade de lugares ocupados é incrementada em uma unidade.
+
+Quando a sessão está lotada, a API retorna `409 Conflict`.
+
+**Observação importante:** essa ação atualiza a ocupação da sessão, mas não cria automaticamente um registro na entidade `Ingresso`. O cadastro de um ingresso é realizado pela rota `/api/ingressos/`.
+
+## 10. Formatos de requisição
+
+### 10.1. Criar filme
+
+`POST /api/filmes/`
 
 ```json
 {
-  "id": 1,
-  "filme": "Interestelar",
-  "sala": "Sala 1",
-  "horario": "2026-12-01T20:00:00-03:00",
-  "preco_ingresso": "35.00",
-  "lugares_total": 100,
-  "lugares_ocupados": 0,
-  "legendado": true,
-  "criado_em": "2026-12-01T10:15:00-03:00"
+  "titulo": "Interestelar",
+  "duracao_min": 169,
+  "classificacao": "12",
+  "sinopse": "Uma equipe realiza uma missão espacial."
 }
 ```
 
-`id` e `criado_em` são gerados pelo sistema e somente para leitura. `lugares_ocupados` começa em zero e `legendado` em `true`, caso não sejam enviados na criação. O preço deve ser maior que zero, o total de lugares deve ser maior que zero e a ocupação não pode superar a capacidade. `filme` aceita até 150 caracteres e `sala` até 50. O horário deve usar um formato de data e hora reconhecido pelo Django REST Framework; recomenda-se ISO 8601 com fuso horário.
+### 10.2. Criar sala
 
-## Django Admin
-
-O modelo de sessões também pode ser gerenciado em `http://127.0.0.1:8000/admin/`. Crie um usuário com `python manage.py createsuperuser` e entre no painel para listar e pesquisar sessões por filme e sala, além de filtrar por sala, idioma legendado e horário.
-
-## Exemplos de requisição e resposta
-
-> Os exemplos refletem as rotas e regras implementadas no código. Os testes automatizados correspondentes podem ser executados com `python manage.py test`.
-
-### Criar sessão — `POST /api/sessoes/`
-
-```http
-POST http://127.0.0.1:8000/api/sessoes/
-Content-Type: application/json
-```
+`POST /api/salas/`
 
 ```json
 {
-  "filme": "Interestelar",
-  "sala": "Sala 1",
+  "nome": "Sala 1",
+  "capacidade": 100,
+  "tipo": "2d",
+  "ativa": true
+}
+```
+
+### 10.3. Criar sessão
+
+`POST /api/sessoes/`
+
+Os campos `filme` e `sala` recebem os IDs dos registros já cadastrados.
+
+```json
+{
+  "filme": 1,
+  "sala": 1,
   "horario": "2026-12-01T20:00:00-03:00",
   "preco_ingresso": "35.00",
   "lugares_total": 100,
@@ -173,152 +508,31 @@ Content-Type: application/json
 }
 ```
 
-**Resposta:** `201 Created`, com o objeto da sessão incluindo `id` e `criado_em` gerados pelo servidor.
+### 10.4. Criar ingresso
 
-### Listar sessões — `GET /api/sessoes/`
-
-```http
-GET http://127.0.0.1:8000/api/sessoes/
-```
-
-**Esperado:** `200 OK`, com uma lista de sessões. Exemplo de formato quando há um registro:
-
-```json
-[
-  {
-    "id": 1,
-    "filme": "Interestelar",
-    "sala": "Sala 1",
-    "horario": "2026-12-01T20:00:00-03:00",
-    "preco_ingresso": "35.00",
-    "lugares_total": 100,
-    "lugares_ocupados": 0,
-    "legendado": true,
-    "criado_em": "2026-12-01T10:15:00-03:00"
-  }
-]
-```
-
-### Filtrar sessões
-
-Os filtros podem ser usados separadamente ou em conjunto. A busca por filme e sala ignora maiúsculas e minúsculas e aceita correspondência parcial.
-
-```http
-GET http://127.0.0.1:8000/api/sessoes/?filme=Inter&sala=Sala%201
-```
-
-**Esperado:** `200 OK`, retornando apenas sessões cujo filme contenha `Inter` e cuja sala contenha `Sala 1`.
-
-### Consultar sessão por ID — `GET /api/sessoes/{id}/`
-
-```http
-GET http://127.0.0.1:8000/api/sessoes/1/
-```
-
-**Esperado:** `200 OK` e o objeto da sessão. Para um ID inexistente, o contrato prevê `404 Not Found`.
-
-### Substituir sessão — `PUT /api/sessoes/{id}/`
-
-O `PUT` exige os campos obrigatórios da sessão.
-
-```http
-PUT http://127.0.0.1:8000/api/sessoes/1/
-Content-Type: application/json
-```
+`POST /api/ingressos/`
 
 ```json
 {
-  "filme": "Interestelar",
-  "sala": "Sala 2",
-  "horario": "2026-12-02T19:30:00-03:00",
-  "preco_ingresso": "40.00",
-  "lugares_total": 90,
-  "lugares_ocupados": 10,
-  "legendado": false
+  "sessao": 1,
+  "codigo": "ING001",
+  "assento": "A01",
+  "tipo": "inteira",
+  "valor_pago": "35.00"
 }
 ```
 
-**Esperado:** `200 OK` com a sessão atualizada.
+Os IDs utilizados nos exemplos são ilustrativos. Para realizar as requisições, os registros referenciados precisam existir previamente.
 
-### Atualizar parcialmente — `PATCH /api/sessoes/{id}/`
+## 11. Resumo das sessões
 
-```http
-PATCH http://127.0.0.1:8000/api/sessoes/1/
-Content-Type: application/json
-```
+A rota:
 
-```json
-{
-  "preco_ingresso": "38.00"
-}
-```
+`GET /api/sessoes/resumo/`
 
-**Esperado:** `200 OK`; os demais campos permanecem inalterados.
+retorna informações consolidadas sobre as sessões cadastradas.
 
-### Remover sessão — `DELETE /api/sessoes/{id}/`
-
-```http
-DELETE http://127.0.0.1:8000/api/sessoes/1/
-```
-
-**Esperado:** `204 No Content`, sem corpo de resposta. Um novo GET para o mesmo ID deve retornar `404 Not Found`.
-
-### Erros de validação — `400 Bad Request`
-
-A API valida preço positivo e ocupação dentro da capacidade. Por exemplo, o payload abaixo deve ser rejeitado:
-
-```json
-{
-  "filme": "Interestelar",
-  "sala": "Sala 1",
-  "horario": "2026-12-01T20:00:00-03:00",
-  "preco_ingresso": "-5.00",
-  "lugares_total": 100,
-  "lugares_ocupados": 101,
-  "legendado": true
-}
-```
-
-**Resposta:** `400 Bad Request`, com mensagens de validação em português nos campos inválidos.
-
-### Vender ingresso
-
-Esta ação registra a venda de um ingresso e incrementa `lugares_ocupados` em uma unidade quando ainda há lugares disponíveis.
-
-```http
-POST http://127.0.0.1:8000/api/sessoes/1/vender_ingresso/
-```
-
-**Quando há lugar:** `200 OK`.
-
-```json
-{
-  "mensagem": "Ingresso vendido com sucesso.",
-  "sessao": {
-    "id": 1,
-    "filme": "Interestelar",
-    "sala": "Sala 1",
-    "horario": "2026-12-01T20:00:00-03:00",
-    "preco_ingresso": "35.00",
-    "lugares_total": 100,
-    "lugares_ocupados": 1,
-    "legendado": true,
-    "criado_em": "2026-12-01T10:15:00-03:00"
-  }
-}
-```
-
-Quando a sessão estiver lotada, a API retorna `409 Conflict`:
-
-```json
-{
-  "erro": "Sessão lotada. Não há lugares disponíveis."
-}
-```
-
-### Resumo das sessões
-
-`GET /api/sessoes/resumo/` retorna o total de sessões, sessões legendadas, sessões lotadas, lugares totais, lugares ocupados e lugares disponíveis:
+Exemplo de resposta:
 
 ```json
 {
@@ -331,38 +545,78 @@ Quando a sessão estiver lotada, a API retorna `409 Conflict`:
 }
 ```
 
-Com o banco vazio, todos os valores retornados são zero.
+Os valores são calculados considerando todas as sessões cadastradas. Quando não existem sessões, os totais retornados são zero.
 
-### Recurso inexistente — `404 Not Found`
+## 12. Django Admin
 
-```http
-GET http://127.0.0.1:8000/api/sessoes/9999/
+O projeto utiliza o Django Admin para facilitar o gerenciamento dos registros.
+
+As entidades registradas no painel administrativo são:
+
+- Filmes;
+- Salas;
+- Sessões;
+- Ingressos.
+
+O painel permite listar, consultar, pesquisar e administrar os registros. A administração de ingressos também pode ser realizada dentro da tela de uma sessão por meio de uma listagem integrada.
+
+Para acessar:
+
+`http://127.0.0.1:8000/admin/`
+
+É necessário criar um usuário administrativo com:
+
+```bash
+python manage.py createsuperuser
 ```
 
-O DRF retorna `404 Not Found` para um identificador inexistente.
+## 13. Coleção do Insomnia e evidências
 
-## Coleção do Insomnia e evidências
+A coleção exportada do Insomnia está disponível em:
 
-A coleção exportada está em [`docs/insomnia_cinema_api_collections.yaml`](docs/insomnia_cinema_api_collections.yaml). Ela está organizada em grupos para CRUD de sessões, filtros e resumo, venda de ingresso e cenários de erro. Para utilizá-la:
+[`docs/insomnia_cinema_api_collections.yaml`](docs/insomnia_cinema_api_collections.yaml)
+
+Para utilizá-la:
 
 1. Instale e abra o Insomnia.
 2. Importe o arquivo YAML da coleção.
-3. Inicie a API localmente com `python manage.py runserver`.
-4. Execute as requisições contra `http://127.0.0.1:8000`.
+3. Inicie a aplicação com `python manage.py runserver`.
+4. Execute as requisições utilizando a URL-base `http://127.0.0.1:8000`.
 
-As capturas de tela de requisições e respostas estão disponíveis em [`docs/prints/`](docs/prints/).
-## Cobertura dos testes
+As capturas de tela das requisições e respostas estão organizadas em:
 
-Os testes em `sessoes/tests.py` verificam:
+[`docs/prints/`](docs/prints/)
 
-- operações CRUD, campos gerados pelo servidor e respostas para identificadores inexistentes;
-- validação de preço positivo, capacidade maior que zero e ocupação dentro do limite;
-- filtros por filme e sala, individualmente e em conjunto;
-- resumo com sessões cadastradas e com o banco vazio;
-- venda de ingresso com vaga disponível, sessão lotada e identificador inexistente.
+A coleção e as capturas devem ser revisadas para garantir que incluam também as novas entidades e rotas da Entrega 2.
 
-Para executar apenas os testes da aplicação `sessoes`, use:
+## 14. Testes automatizados
+
+Os testes automatizados do projeto estão organizados na aplicação `sessoes`.
+
+Para executar os testes:
+
+```bash
+python manage.py test
+```
+
+Para executar somente os testes da aplicação:
 
 ```bash
 python manage.py test sessoes
 ```
+
+A documentação detalhada da cobertura, dos cenários executados e dos resultados será apresentada em `docs/testes-e-exemplos.md`, após a consolidação das evidências da equipe.
+
+## 15. Documentação complementar
+
+A documentação técnica complementar está organizada na pasta `docs`.
+
+- `modelagem-e-funcionalidades.md`: detalhamento dos modelos, campos, relacionamentos, chaves estrangeiras, validações e regras de negócio.
+- `testes-e-exemplos.md`: cenários de testes, exemplos de execução e resultados comprovados.
+
+---
+
+**Projeto:** API REST de Cinema — Grupo 12\
+**Entrega:** 2
+
+**Repositório:** https://github.com/EuRonald123/cinema-api-django
