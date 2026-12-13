@@ -164,8 +164,8 @@ Corpo enviado:
 
 ```json
 {
-  "filme": "Filme de teste",
-  "sala": "Sala 1",
+  "filme": 1,
+  "sala": 1,
   "horario": "2030-05-01T20:00:00-03:00",
   "preco_ingresso": "25.50",
   "lugares_total": 100,

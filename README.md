@@ -4,7 +4,7 @@
 
 ## Integrantes
 
-| Integrante | Responsabilidade | parte 1
+| Integrante | Responsabilidade |
 |---|---|
 | Ronald Silva da Costa | Liderança / integração |
 | Luis Gustavo  Santana e Ronald Silva| Modelagem, administração e testes automatizados |
@@ -345,10 +345,21 @@ erDiagram
         decimal valor_pago
         datetime data_compra
     }
-    }
-    }
-    }
 ```
+
+### 6.6. Evidências no DBeaver
+
+**Tabelas criadas no banco `cinema_db`:**
+
+![Visualização das tabelas no DBeaver](docs/prints/Tables_DBeaver.png)
+
+**Diagrama ER das entidades do projeto (View Diagram):**
+
+![Diagrama ER das entidades no DBeaver](docs/prints/cinema_db_00.png)
+
+**Diagrama completo do banco `cinema_db`:**
+
+![Diagrama completo do banco de dados no DBeaver](docs/prints/cinema_db_completo.png)
 
 ## 7. Endpoints da API
 
@@ -413,7 +424,9 @@ A listagem de sessões permite utilizar os filtros `filme` e `sala`.
 Exemplo:
 
 ```http
+GET /api/sessoes/?filme=1&sala=1
 GET /api/sessoes/?filme=Interestelar&sala=Sala%201
+GET /api/ingressos/?sessao=1
 ```
 
 Os filtros podem ser combinados.
@@ -541,6 +554,7 @@ Exemplo de resposta:
   "total_lugares_ocupados": 160,
   "lugares_disponiveis": 70
 }
+```
 
 Os valores são calculados considerando todas as sessões cadastradas. Quando não existem sessões, os totais retornados são zero.
 
@@ -580,11 +594,11 @@ Para utilizá-la:
 3. Inicie a aplicação com `python manage.py runserver`.
 4. Execute as requisições utilizando a URL-base `http://127.0.0.1:8000`.
 
-As capturas de tela das requisições e respostas estão organizadas em:
+As capturas de tela do banco de dados no DBeaver estão organizadas em:
 
 [`docs/prints/`](docs/prints/)
 
-A coleção e as capturas devem ser revisadas para garantir que incluam também as novas entidades e rotas da Entrega 2.
+A coleção do Insomnia já inclui as entidades, filtros e validações da Entrega 2.
 
 ## 14. Testes automatizados
 
@@ -610,8 +624,8 @@ Na execução realizada em 12/12/2026, os 37 testes da aplicação `sessoes` for
 
 A documentação técnica complementar está organizada na pasta `docs`.
 
-- `modelagem-e-funcionalidades.md`: detalhamento dos modelos, campos, relacionamentos, chaves estrangeiras, validações e regras de negócio.
-- `testes-e-exemplos.md`: cenários de testes, exemplos de execução e resultados comprovados.
+- [`docs/modelagem-e-funcionalidades.md`](docs/modelagem-e-funcionalidades.md): detalhamento dos modelos, campos, relacionamentos, chaves estrangeiras, validações e regras de negócio.
+- [`docs/testes-e-exemplos.md`](docs/testes-e-exemplos.md): cenários de testes, exemplos de execução e resultados comprovados.
 
 ---
 
