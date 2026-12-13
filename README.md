@@ -4,13 +4,13 @@
 
 ## Integrantes
 
-| Integrante | Responsabilidade |
+| Integrante | Responsabilidade (Entrega 2) |
 |---|---|
-| Ronald Silva da Costa | Liderança / integração |
-| Luis Gustavo  Santana e Ronald Silva| Modelagem, administração e testes automatizados |
-| Ronald Silva e Isac Guedes | API / regras de negócio |
-| Samuel Ryan e Luis Gustavo | Qualidade e testes |
-| Mariana Silva | Documentação |
+| Ronald Silva da Costa | Liderança, integração e qualidade/testes |
+| Luis Gustavo Santana | Modelagem, migrations e Django Admin |
+| Isac Guedes | API e regras de negócio |
+| Mariana Silva | Documentação e evidências |
+| Samuel Ryan | Melhorias e pontos extras |
 
 
 ## 1. Descrição do problema
@@ -168,6 +168,12 @@ python manage.py migrate
 ```
 
 Esse comando aplica as migrações do Django e prepara as tabelas necessárias para o funcionamento da aplicação.
+
+Para popular o banco com dados iniciais de exemplo (opcional):
+
+```bash
+python manage.py loaddata dados_iniciais
+```
 
 ### 4.7. Criar um usuário administrativo (opcional)
 
@@ -379,6 +385,7 @@ A URL-base é:
 | PUT | `/api/filmes/{id}/` | Substitui os dados de um filme |
 | PATCH | `/api/filmes/{id}/` | Atualiza parcialmente um filme |
 | DELETE | `/api/filmes/{id}/` | Exclui um filme, se não estiver relacionado |
+| GET | `/api/filmes/estatisticas/` | Retorna estatísticas agregadas por filme (`annotate` com `Count` e `Sum`) |
 
 ### 7.2. Salas
 
@@ -448,8 +455,10 @@ Entre as regras implementadas estão:
 - O total de lugares da sessão deve ser maior que zero.
 - A quantidade de lugares ocupados não pode ultrapassar o total de lugares.
 - O total de lugares da sessão não pode superar a capacidade da sala.
+- Não é possível agendar uma sessão em uma sala inativa.
 - O ingresso deve estar associado a uma sessão existente.
 - O valor pago pelo ingresso deve ser maior que zero.
+- O assento do ingresso é normalizado em maiúsculas (sem espaços extras) e não pode ficar vazio.
 - O mesmo assento não pode ser cadastrado duas vezes na mesma sessão.
 - Filmes, salas e sessões relacionados a outros registros não podem ser excluídos enquanto houver dependências protegidas.
 
@@ -618,7 +627,7 @@ python manage.py test sessoes
 
 Os resultados dos testes executados, os cenários verificados e os exemplos de utilização estão documentados em `docs/testes-e-exemplos.md`.
 
-Na execução realizada em 12/12/2026, os 37 testes da aplicação `sessoes` foram concluídos com sucesso.
+Na execução realizada em 13/12/2026, os 40 testes da aplicação `sessoes` foram concluídos com sucesso.
 
 ## 15. Documentação complementar
 
