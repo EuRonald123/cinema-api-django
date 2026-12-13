@@ -325,6 +325,26 @@ class SessaoValidacaoTests(APITestCase):
                 )
                 self.assertIn(campo, response.data)
 
+    def test_criar_sessao_em_sala_inativa_retorna_400(self):
+        # Regra de negócio: não é permitido agendar sessão em sala com ativa=False.
+        sala_inativa = Sala.objects.create(
+            nome='Sala em Manutenção',
+            capacidade=80,
+            tipo='2d',
+            ativa=False,
+        )
+        payload = {**self.payload, 'sala': sala_inativa.id}
+
+        response = self.client.post(
+            reverse('sessao-list'),
+            payload,
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('sala', response.data)
+        self.assertIn('inativa', str(response.data['sala']).lower())
+
 
 class SessaoRegrasEFiltrosTests(APITestCase):
     def setUp(self):
@@ -596,6 +616,65 @@ class FilmeAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('duracao_min', response.data)
 
+    def test_estatisticas_filmes_retorna_totais_agregados_e_zero_sem_sessoes(self):
+        # Valida a consulta agregada (annotate + Count/Sum) em GET /api/filmes/estatisticas/,
+        # garantindo retorno 0 para filmes que ainda não possuem sessões cadastradas.
+        filme_sem_sessao = Filme.objects.create(
+            titulo='Duna Parte 2',
+            duracao_min=166,
+            classificacao='14',
+            sinopse='Continua a jornada em Arrakis.',
+        )
+        filme_com_sessoes = Filme.objects.create(**self.payload)
+        sala = Sala.objects.create(
+            nome='Sala IMAX',
+            capacidade=100,
+            tipo='imax',
+            ativa=True,
+        )
+        Sessao.objects.create(
+            filme=filme_com_sessoes,
+            sala=sala,
+            horario='2030-05-01T18:00:00-03:00',
+            preco_ingresso='35.00',
+            lugares_total=100,
+            lugares_ocupados=15,
+            legendado=True,
+        )
+        Sessao.objects.create(
+            filme=filme_com_sessoes,
+            sala=sala,
+            horario='2030-05-01T21:00:00-03:00',
+            preco_ingresso='35.00',
+            lugares_total=100,
+            lugares_ocupados=25,
+            legendado=False,
+        )
+
+        url = reverse('filme-estatisticas')
+        self.assertEqual(url, '/api/filmes/estatisticas/')
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data,
+            [
+                {
+                    'id': filme_sem_sessao.id,
+                    'titulo': filme_sem_sessao.titulo,
+                    'total_sessoes': 0,
+                    'total_lugares_ocupados': 0,
+                },
+                {
+                    'id': filme_com_sessoes.id,
+                    'titulo': filme_com_sessoes.titulo,
+                    'total_sessoes': 2,
+                    'total_lugares_ocupados': 40,
+                },
+            ],
+        )
+
 
 class SalaAPITests(APITestCase):
     def setUp(self):
@@ -806,6 +885,38 @@ class IngressoAPITests(APITestCase):
             format='json',
         )
         self.assertEqual(patch_dup.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_normaliza_assento_para_maiusculas_e_bloqueia_duplicidade(self):
+        # Assento com espaços e minúsculas (" a1 ") deve ser salvo como "A1".
+        create_resp = self.client.post(
+            reverse('ingresso-list'),
+            {**self.payload, 'assento': ' a1 '},
+            format='json',
+        )
+        self.assertEqual(create_resp.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(create_resp.data['assento'], 'A1')
+        self.assertEqual(
+            Ingresso.objects.get(pk=create_resp.data['id']).assento,
+            'A1',
+        )
+
+        # Novo ingresso na mesma sessão com "a1" colide com "A1" já salvo -> 400.
+        dup_resp = self.client.post(
+            reverse('ingresso-list'),
+            {**self.payload, 'codigo': 'ING-0002', 'assento': 'a1'},
+            format='json',
+        )
+        self.assertEqual(dup_resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Ingresso.objects.filter(sessao=self.sessao).count(), 1)
+
+        # Assento contendo apenas espaços deve ser rejeitado -> 400.
+        vazio_resp = self.client.post(
+            reverse('ingresso-list'),
+            {**self.payload, 'codigo': 'ING-0003', 'assento': '   '},
+            format='json',
+        )
+        self.assertEqual(vazio_resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('assento', vazio_resp.data)
 
 
 class IntegridadeProtectTests(APITestCase):
