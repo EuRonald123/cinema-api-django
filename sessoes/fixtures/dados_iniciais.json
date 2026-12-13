@@ -1,0 +1,94 @@
+[
+  {
+    "model": "sessoes.filme",
+    "pk": 1,
+    "fields": {
+      "titulo": "Interestelar",
+      "duracao_min": 169,
+      "classificacao": "12",
+      "sinopse": "Uma equipe de exploradores viaja por um buraco de minhoca no espaco."
+    }
+  },
+  {
+    "model": "sessoes.filme",
+    "pk": 2,
+    "fields": {
+      "titulo": "Duna Parte 2",
+      "duracao_min": 166,
+      "classificacao": "14",
+      "sinopse": "Paul Atreides se une aos Fremen em uma jornada em Arrakis."
+    }
+  },
+  {
+    "model": "sessoes.sala",
+    "pk": 1,
+    "fields": {
+      "nome": "Sala 1",
+      "capacidade": 100,
+      "tipo": "imax",
+      "ativa": true
+    }
+  },
+  {
+    "model": "sessoes.sala",
+    "pk": 2,
+    "fields": {
+      "nome": "Sala 2",
+      "capacidade": 80,
+      "tipo": "3d",
+      "ativa": true
+    }
+  },
+  {
+    "model": "sessoes.sessao",
+    "pk": 1,
+    "fields": {
+      "filme": 1,
+      "sala": 1,
+      "horario": "2026-12-20T20:00:00-03:00",
+      "preco_ingresso": "35.00",
+      "lugares_total": 100,
+      "lugares_ocupados": 2,
+      "legendado": true,
+      "criado_em": "2026-12-12T18:00:00-03:00"
+    }
+  },
+  {
+    "model": "sessoes.sessao",
+    "pk": 2,
+    "fields": {
+      "filme": 2,
+      "sala": 2,
+      "horario": "2026-12-20T21:30:00-03:00",
+      "preco_ingresso": "40.00",
+      "lugares_total": 80,
+      "lugares_ocupados": 1,
+      "legendado": false,
+      "criado_em": "2026-12-12T18:05:00-03:00"
+    }
+  },
+  {
+    "model": "sessoes.ingresso",
+    "pk": 1,
+    "fields": {
+      "sessao": 1,
+      "codigo": "ING-0001",
+      "assento": "A1",
+      "tipo": "inteira",
+      "valor_pago": "35.00",
+      "data_compra": "2026-12-12T18:10:00-03:00"
+    }
+  },
+  {
+    "model": "sessoes.ingresso",
+    "pk": 2,
+    "fields": {
+      "sessao": 1,
+      "codigo": "ING-0002",
+      "assento": "A2",
+      "tipo": "meia",
+      "valor_pago": "17.50",
+      "data_compra": "2026-12-12T18:12:00-03:00"
+    }
+  }
+]
