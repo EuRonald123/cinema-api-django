@@ -1,4 +1,4 @@
-from django.db.models import F, Sum
+from django.db.models import Count, F, Sum
 from django.db.models.deletion import ProtectedError
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
@@ -32,6 +32,28 @@ class ProtectDeleteMixin:
 class FilmeViewSet(ProtectDeleteMixin, viewsets.ModelViewSet):
     queryset = Filme.objects.all()
     serializer_class = FilmeSerializer
+
+    @action(detail=False, methods=['get'])
+    def estatisticas(self, request):
+        """Retorna estatísticas agregadas de sessões e ocupação por filme."""
+        # Calcula a contagem de sessões e a soma de lugares ocupados no banco
+        # via annotate (rota automática: GET /api/filmes/estatisticas/).
+        filmes = Filme.objects.annotate(
+            total_sessoes=Count('sessoes', distinct=True),
+            total_lugares_ocupados=Sum('sessoes__lugares_ocupados'),
+        )
+        dados = [
+            {
+                'id': filme.id,
+                'titulo': filme.titulo,
+                'total_sessoes': filme.total_sessoes,
+                # Sum retorna None quando o filme ainda não possui sessões;
+                # "or 0" garante um retorno numérico limpo.
+                'total_lugares_ocupados': filme.total_lugares_ocupados or 0,
+            }
+            for filme in filmes
+        ]
+        return Response(dados, status=status.HTTP_200_OK)
 
 
 class SalaViewSet(ProtectDeleteMixin, viewsets.ModelViewSet):
