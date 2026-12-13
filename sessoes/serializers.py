@@ -74,6 +74,12 @@ class SessaoSerializer(serializers.ModelSerializer):
             self.instance.lugares_ocupados if self.instance else 0,
         )
 
+        # Impede o agendamento ou manutenção de sessão em uma sala inativa.
+        if sala is not None and not sala.ativa:
+            raise serializers.ValidationError({
+                'sala': 'Não é possível agendar sessão em uma sala inativa.'
+            })
+
         if lugares_total is not None and lugares_total <= 0:
             raise serializers.ValidationError({
                 'lugares_total': 'O total de lugares deve ser maior que zero.'
@@ -117,6 +123,14 @@ class IngressoSerializer(serializers.ModelSerializer):
             'data_compra',
         ]
         read_only_fields = ['id', 'data_compra']
+
+    def validate_assento(self, value):
+        # Normaliza o assento removendo espaços extras e padronizando em maiúsculas
+        # antes da validação de unicidade por sessão (ex.: " a1 " -> "A1").
+        assento = value.strip().upper()
+        if not assento:
+            raise serializers.ValidationError('O assento não pode estar vazio.')
+        return assento
 
     def validate_valor_pago(self, value):
         if value <= 0:
