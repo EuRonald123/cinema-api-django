@@ -1,4 +1,4 @@
-# API REST de Cinema — Grupo 12
+## API REST de Cinema — Grupo 12
 **Tema:** Grupo 12 — Cinema (Controle de Sessões e Lotação de Salas)\
 **Entrega:** 2
 
@@ -7,10 +7,7 @@
 | Integrante | Responsabilidade | parte 1
 |---|---|
 | Ronald Silva da Costa | Liderança / integração |
-| Luis Gustavo  Santana e Ronald Silvaq
-
-
-| Modelagem, administração e testes automatizados |
+| Luis Gustavo  Santana e Ronald Silva| Modelagem, administração e testes automatizados |
 | Ronald Silva e Isac Guedes | API / regras de negócio |
 | Samuel Ryan e Luis Gustavo | Qualidade e testes |
 | Mariana Silva | Documentação |
@@ -64,8 +61,6 @@ cinema-api-django/
 ├── manage.py
 └── requirements.txt
 ```
-
-*Observação: os documentos de modelagem e testes devem ser adicionados à pasta `docs` quando suas respectivas etapas de documentação forem concluídas.*
 
 ## 4. Instalação e execução
 
@@ -350,6 +345,9 @@ erDiagram
         decimal valor_pago
         datetime data_compra
     }
+    }
+    }
+    }
 ```
 
 ## 7. Endpoints da API
@@ -539,11 +537,10 @@ Exemplo de resposta:
   "total_sessoes": 3,
   "sessoes_legendadas": 2,
   "sessoes_lotadas": 1,
-  "total_lugares": 200,
-  "total_lugares_ocupados": 145,
-  "lugares_disponiveis": 55
+  "total_lugares": 230,
+  "total_lugares_ocupados": 160,
+  "lugares_disponiveis": 70
 }
-```
 
 Os valores são calculados considerando todas as sessões cadastradas. Quando não existem sessões, os totais retornados são zero.
 
@@ -605,7 +602,9 @@ Para executar somente os testes da aplicação:
 python manage.py test sessoes
 ```
 
-A documentação detalhada da cobertura, dos cenários executados e dos resultados será apresentada em `docs/testes-e-exemplos.md`, após a consolidação das evidências da equipe.
+Os resultados dos testes executados, os cenários verificados e os exemplos de utilização estão documentados em `docs/testes-e-exemplos.md`.
+
+Na execução realizada em 12/12/2026, os 37 testes da aplicação `sessoes` foram concluídos com sucesso.
 
 ## 15. Documentação complementar
 

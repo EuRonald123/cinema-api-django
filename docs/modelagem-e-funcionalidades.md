@@ -184,6 +184,18 @@ erDiagram
     }
 ```
 
+
+#### Diagrama visual do banco de dados
+
+![Diagrama completo do banco de dados](prints/cinema_db_completo.png)
+
+#### Diagrama complementar
+
+![Versão inicial do diagrama do banco de dados](prints/cinema_db_00.png)
+
+#### Estrutura das tabelas no DBeaver
+
+![Visualização das tabelas no DBeaver](prints/Tables_DBeaver.png)
 ## 5. Chaves estrangeiras e proteção de registros
 
 As relações entre as entidades utilizam `ForeignKey`.
